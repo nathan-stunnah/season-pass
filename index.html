@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple:  #2e1065;
+  --purple2: #4c1d95;
+  --purple3: #6d28d9;
+  --page:    #faf8ff;
+  --cream:   #ede9ff;
+  --yellow:  #f0c040;
+  --yellow2: #c99a18;
+  --muted:   #7c6fa0;
+  --border:  #d8d0f0;
+  --white:   #ffffff;
+  --red:     #c44b6b;
+  --green:   #1a7b5e;
+  --r:       12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--purple); min-height: 100vh; color: #1a0a3d; overflow-x: hidden; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(-45deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px);
+  pointer-events: none; z-index: 0;
+}
+#app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 0 80px; }
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--purple); padding: 22px 24px 18px; text-align: center;
+  position: relative; border-bottom: 3px solid var(--yellow);
+}
+.site-header::after {
+  content: ''; position: absolute; bottom: -9px; left: 0; right: 0; height: 5px;
+  background: repeating-linear-gradient(90deg, var(--yellow) 0, var(--yellow) 8px, transparent 8px, transparent 14px);
+}
+.logo-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.logo-badge {
+  width: 56px; height: 56px; flex-shrink: 0; background: var(--yellow); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 3px 3px 0 var(--yellow2), inset 0 1px 0 rgba(255,255,255,0.3);
+  position: relative; overflow: hidden;
+}
+.logo-badge::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed rgba(46,16,101,0.25); border-radius: 6px; }
+.logo-badge-sp { font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 900; color: var(--purple); line-height: 1; position: relative; z-index: 1; }
+.logo-badge-star { font-size: 0.55rem; letter-spacing: 3px; color: var(--purple); opacity: 0.4; position: relative; z-index: 1; margin-top: 2px; }
+.logo-text { text-align: left; }
+.logo-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--yellow); line-height: 1; letter-spacing: -0.5px; text-shadow: 0 2px 0 rgba(0,0,0,0.35); }
+.logo-sub { font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+
+/* ── STATS ── */
+.stats-year-tag { background: var(--purple2); color: var(--yellow); font-size: 0.6rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 5px 0 4px; }
+.stats-banner { background: var(--yellow); padding: 16px 20px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.stat-block { text-align: center; padding: 4px 8px; border-right: 1px solid rgba(46,16,101,0.15); }
+.stat-block:last-child { border-right: none; }
+.stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--purple); line-height: 1; display: block; }
+.stat-label { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(46,16,101,0.55); margin-top: 3px; display: block; line-height: 1.3; }
+
+/* ── NAV TABS ── */
+.nav-tabs { background: var(--purple2); display: flex; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.nav-tab {
+  flex: 1; padding: 11px 8px 10px; text-align: center;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(255,255,255,0.45); cursor: pointer; border: none; background: none;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all 0.15s;
+}
+.nav-tab:hover { color: rgba(255,255,255,0.75); }
+.nav-tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+/* ── CONTENT ── */
+.content { background: var(--page); min-height: 80vh; padding: 22px 18px; }
+.view { display: none; }
+.view.active { display: block; animation: fadeUp 0.22s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--purple); display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.section-title .badge { background: var(--cream); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; }
+.ornament { text-align: center; color: var(--border); font-size: 0.9rem; letter-spacing: 8px; margin: 2px 0 16px; }
+
+/* ── BUTTONS ── */
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 20px; background: var(--purple); color: var(--yellow); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; border: 2px solid var(--purple); border-radius: var(--r); cursor: pointer; transition: background 0.15s, transform 0.1s; margin-bottom: 12px; }
+.btn-primary:hover { background: var(--purple2); transform: translateY(-1px); }
+.btn-primary.outline { background: transparent; color: var(--purple); border-color: var(--purple); }
+.btn-primary.outline:hover { background: var(--purple); color: var(--yellow); }
+.btn-cancel { padding: 13px 20px; background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.btn-cancel:hover { border-color: var(--purple); color: var(--purple); }
+.btn-confirm { flex: 1; padding: 13px; background: var(--purple); color: var(--yellow); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
+.btn-confirm:hover { background: var(--purple2); }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 44px 20px; color: var(--muted); }
+.empty .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.45; }
+.empty p { font-size: 0.88rem; font-weight: 500; line-height: 1.6; max-width: 280px; margin: 0 auto; }
+
+/* ── VISITS FEED ── */
+.visit-feed { display: flex; flex-direction: column; gap: 10px; }
+
+.visit-card {
+  background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r);
+  overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.visit-card:hover { border-color: var(--purple3); box-shadow: 0 3px 14px rgba(76,29,149,0.09); }
+
+.visit-card-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px 12px; border-bottom: 1px solid var(--border);
+  background: var(--cream);
+}
+.visit-card-date-block { flex: 1; min-width: 0; }
+.visit-card-park { font-weight: 700; font-size: 0.95rem; color: var(--purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visit-card-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.visit-card-count { background: var(--purple); color: var(--yellow); font-size: 0.72rem; font-weight: 800; border-radius: 99px; padding: 3px 11px; white-space: nowrap; flex-shrink: 0; }
+.visit-card-del { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.9rem; padding: 4px 2px 4px 8px; transition: color 0.15s; flex-shrink: 0; }
+.visit-card-del:hover { color: var(--red); }
+
+.visit-card-rides { padding: 10px 16px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ride-chip {
+  background: var(--cream); border: 1px solid var(--border); border-radius: 99px;
+  padding: 4px 12px; font-size: 0.75rem; font-weight: 600; color: var(--purple2);
+  white-space: nowrap;
+}
+.ride-chip.multi { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
+
+/* ── PARK LIST (manage tab) ── */
+.park-list { display: flex; flex-direction: column; gap: 10px; }
+.park-card {
+  background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r);
+  padding: 14px 18px; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden;
+}
+.park-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--yellow); opacity: 0; transition: opacity 0.15s; }
+.park-card:hover { border-color: var(--purple3); box-shadow: 0 3px 14px rgba(76,29,149,0.09); transform: translateY(-1px); }
+.park-card:hover::before { opacity: 1; }
+.park-card-info { flex: 1; min-width: 0; }
+.park-card-name { font-weight: 700; font-size: 0.98rem; color: var(--purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.park-card-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.park-card-arrow { color: var(--border); font-size: 1.2rem; flex-shrink: 0; transition: color 0.15s, transform 0.15s; }
+.park-card:hover .park-card-arrow { color: var(--yellow2); transform: translateX(3px); }
+.park-card-del { background: none; border: none; cursor: pointer; color: var(--border); font-size: 1rem; padding: 4px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
+.park-card-del:hover { color: var(--red); }
+
+/* ── PARK DETAIL (ride management) ── */
+.park-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1.5px solid var(--border); }
+.back-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1.4rem; padding: 2px 6px 2px 0; line-height: 1; transition: color 0.15s; flex-shrink: 0; }
+.back-btn:hover { color: var(--purple); }
+.park-detail-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--purple); flex: 1; }
+
+/* ── RIDE ROWS ── */
+.ride-list { display: flex; flex-direction: column; gap: 8px; }
+/* ── SORT TOGGLE ── */
+.sort-toggle { display: flex; gap: 4px; margin-left: auto; }
+.sort-btn { padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.sort-btn:hover { border-color: var(--purple3); color: var(--purple3); }
+.sort-btn.active { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
+
+.ride-row { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.ride-row-info { flex: 1; min-width: 0; }
+.ride-row-name { font-weight: 700; font-size: 0.93rem; color: var(--purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ride-row-type { font-size: 0.71rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.ride-row-count { font-size: 0.75rem; font-weight: 700; color: var(--muted); background: var(--cream); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; flex-shrink: 0; min-width: 36px; text-align: center; }
+.ride-row-count.has-rides { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
+.ride-del-btn { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.9rem; padding: 4px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
+.ride-del-btn:hover { color: var(--red); }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(20,0,50,0.72); z-index: 200; display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); }
+.modal-overlay.open { display: flex; animation: fadeIn 0.18s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal { background: var(--page); border-radius: 20px 20px 0 0; padding: 28px 22px 40px; width: 100%; max-width: 680px; animation: slideUp 0.26s cubic-bezier(0.34,1.4,0.64,1) both; border-top: 3px solid var(--yellow); max-height: 90vh; overflow-y: auto; }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--purple); margin-bottom: 20px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; }
+.field input, .field select { width: 100%; padding: 12px 14px; background: var(--white); border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--purple); transition: border-color 0.15s, box-shadow 0.15s; appearance: none; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--purple3); box-shadow: 0 0 0 3px rgba(109,40,217,0.12); }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c6fa0' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+/* ── RETRO CHECKLIST ── */
+.retro-ride-list { max-height: 280px; overflow-y: auto; border: 2px solid var(--border); border-radius: 10px; background: var(--white); }
+.retro-ride-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+.retro-ride-item:last-child { border-bottom: none; }
+.retro-ride-item:hover { background: var(--cream); }
+.retro-ride-item.checked { background: rgba(76,29,149,0.05); }
+.retro-check { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-size: 0.75rem; color: white; }
+.retro-ride-item.checked .retro-check { background: var(--purple3); border-color: var(--purple3); }
+.retro-ride-name { font-weight: 700; font-size: 0.88rem; color: var(--purple); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.retro-count-ctrl { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+.retro-ride-item.checked .retro-count-ctrl { display: flex; }
+.retro-count-btn { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--cream); color: var(--purple); font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.1s; line-height: 1; padding: 0; }
+.retro-count-btn:hover { background: var(--border); }
+.retro-count-val { font-size: 0.85rem; font-weight: 700; color: var(--purple); min-width: 18px; text-align: center; }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--purple); color: var(--yellow); font-weight: 700; font-size: 0.85rem; padding: 11px 22px; border-radius: 99px; border: 2px solid var(--yellow); opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 300; white-space: nowrap; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--page); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="site-header">
+    <div class="logo-wrap">
+      <div class="logo-badge">
+        <span class="logo-badge-sp">SP</span>
+        <span class="logo-badge-star">✦ ✦ ✦</span>
+      </div>
+      <div class="logo-text">
+        <div class="logo-title">Season Pass</div>
+        <div class="logo-sub">Theme Park Ride Tracker</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats-year-tag" id="yearTag">2025 Season</div>
+  <div class="stats-banner">
+    <div class="stat-block"><span class="stat-num" id="sTotal">0</span><span class="stat-label">Total Rides</span></div>
+    <div class="stat-block"><span class="stat-num" id="sUnique">0</span><span class="stat-label">Unique Rides</span></div>
+    <div class="stat-block"><span class="stat-num" id="sVisits">0</span><span class="stat-label">Park Visits</span></div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" id="tab-visits" onclick="switchTab('visits')">Visits</button>
+    <button class="nav-tab" id="tab-parks"  onclick="switchTab('parks')">Parks &amp; Rides</button>
+  </nav>
+
+  <div class="content">
+
+    <!-- ══ VISITS TAB ══ -->
+    <div class="view active" id="view-visits">
+      <div class="ornament">✦ ✦ ✦</div>
+      <button class="btn-primary" onclick="openLogVisitModal()">+ Log a Visit</button>
+      <div class="visit-feed" id="visitFeed">
+        <div class="empty" id="visitEmpty">
+          <div class="empty-icon">🎟️</div>
+          <p>No visits yet. Hit "Log a Visit" to record your first day out!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PARKS TAB ══ -->
+    <div class="view" id="view-parks">
+      <div class="ornament">✦ ✦ ✦</div>
+      <div class="section-title">Your Parks <span class="badge" id="parkCountBadge">0</span></div>
+      <button class="btn-primary" onclick="openModal('add-park')">+ Add a Park</button>
+      <div class="park-list" id="parkList">
+        <div class="empty" id="parkEmpty">
+          <div class="empty-icon">🎡</div>
+          <p>No parks yet. Add a park to manage its rides.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PARK DETAIL (not a tab, overlays parks tab) ══ -->
+    <div class="view" id="view-park-detail">
+      <div class="park-detail-header">
+        <button class="back-btn" onclick="showView('parks')">←</button>
+        <div class="park-detail-name" id="detailParkName">Park</div>
+      </div>
+      <button class="btn-primary" onclick="openModal('add-ride')">+ Add a Ride</button>
+      <div class="section-title">
+        Rides <span class="badge" id="rideCountBadge">0</span>
+        <div class="sort-toggle">
+          <button class="sort-btn active" id="sort-alpha" onclick="setSort('alpha')">A–Z</button>
+          <button class="sort-btn" id="sort-ridden" onclick="setSort('ridden')">Most Ridden</button>
+        </div>
+      </div>
+      <div class="ride-list" id="rideList">
+        <div class="empty" id="rideEmpty"><div class="empty-icon">🎢</div><p>No rides added yet.</p></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: LOG VISIT -->
+<div class="modal-overlay" id="modal-log-visit" onclick="handleOverlayClick(event,'log-visit')">
+  <div class="modal">
+    <div class="modal-title">Log a Visit</div>
+    <div class="field">
+      <label>Park</label>
+      <select id="inp-visit-park"></select>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="inp-visit-date"/>
+    </div>
+    <div class="field">
+      <label>Rides — tap to select, adjust count</label>
+      <div class="retro-ride-list" id="visitRideList"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('log-visit')">Cancel</button>
+      <button class="btn-confirm" onclick="submitLogVisit()">Save Visit</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD PARK -->
+<div class="modal-overlay" id="modal-add-park" onclick="handleOverlayClick(event,'add-park')">
+  <div class="modal">
+    <div class="modal-title">Add a Park</div>
+    <div class="field"><label>Park Name</label><input type="text" id="inp-park-name" placeholder="e.g. Alton Towers"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('add-park')">Cancel</button>
+      <button class="btn-confirm" onclick="submitAddPark()">Add Park</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD RIDE -->
+<div class="modal-overlay" id="modal-add-ride" onclick="handleOverlayClick(event,'add-ride')">
+  <div class="modal">
+    <div class="modal-title">Add a Ride</div>
+    <div class="field"><label>Ride Name</label><input type="text" id="inp-ride-name" placeholder="e.g. Nemesis Reborn"/></div>
+    <div class="field">
+      <label>Ride Type</label>
+      <input type="text" id="inp-ride-type" placeholder="e.g. Inverted Coaster" list="ride-type-suggestions"/>
+      <datalist id="ride-type-suggestions">
+        <option value="Rollercoaster"><option value="Inverted Coaster"><option value="Launch Coaster">
+        <option value="Wooden Coaster"><option value="Wing Coaster"><option value="Spinning Coaster">
+        <option value="Hypercoaster"><option value="Dive Coaster"><option value="Flying Coaster">
+        <option value="Dark Coaster"><option value="Mine Train Coaster"><option value="Junior Coaster">
+        <option value="Water Coaster"><option value="Log Flume"><option value="Rapids">
+        <option value="Dark Ride"><option value="Interactive Dark Ride"><option value="Drop Tower">
+        <option value="Flat Ride"><option value="Swing Ride"><option value="Giant Swing">
+        <option value="Train Ride"><option value="Carousel"><option value="Boat Ride">
+        <option value="Show / Experience"><option value="Attraction">
+      </datalist>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('add-ride')">Cancel</button>
+      <button class="btn-confirm" onclick="submitAddRide()">Add Ride</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const STORE_KEY = 'season_pass_v3';
+
+const PREFILL = [
+  { name:'Alton Towers', rides:[
+    {name:'Rita',type:'Launch Coaster'},{name:'Wicker Man',type:'Wooden Coaster'},
+    {name:'Th13teen',type:'Mystery Coaster'},{name:'The Smiler',type:'Multi-Inversion Coaster'},
+    {name:'Oblivion',type:'Dive Coaster'},{name:'Nemesis Reborn',type:'Inverted Coaster'},
+    {name:'Galactica',type:'Flying Coaster'},{name:'Toxicator',type:'Flat Ride'},
+    {name:'Hex',type:'Dark Ride'},{name:'Runaway Mine Train',type:'Mine Train Coaster'},
+    {name:'Congo River Rapids',type:'Rapids'},{name:"Marauder's Mayhem",type:'Spinning Ride'},
+    {name:'SEA LIFE',type:'Attraction'},{name:'The Curse of Alton Manor',type:'Dark Ride'},
+  ]},
+  { name:'Thorpe Park', rides:[
+    {name:'Hyperia',type:'Hypercoaster'},{name:'SAW: The Ride',type:'Euro Fighter Coaster'},
+    {name:'Samurai',type:'Flat Ride'},{name:'Colossus',type:'Multi-Inversion Coaster'},
+    {name:'Zodiac',type:'Flat Ride'},{name:'Rush',type:'Giant Swing'},
+    {name:'Vortex',type:'Suspended Looping'},{name:'Depth Charge',type:'Water Ride'},
+    {name:'The Swarm',type:'Wing Coaster'},{name:'Flying Fish',type:'Junior Coaster'},
+    {name:'Ghost Train',type:'Dark Ride'},{name:'Nemesis Inferno',type:'Inverted Coaster'},
+    {name:'Stealth',type:'Launch Coaster'},{name:'The Walking Dead: The Ride',type:'Dark Coaster'},
+    {name:'Detonator',type:'Drop Tower'},
+  ]},
+  { name:'Blackpool Pleasure Beach', rides:[
+    {name:'The Big One',type:'Hypercoaster'},{name:'Icon',type:'Multi-Launch Coaster'},
+    {name:'Grand National',type:'Wooden Coaster'},{name:'The Big Dipper',type:'Wooden Coaster'},
+    {name:'Aviktus',type:'Flat Ride'},{name:'Steeplechase',type:'Horse Racing Coaster'},
+    {name:'Infusion',type:'Inverted Coaster'},{name:'Launchpad',type:'Drop Tower'},
+    {name:'Valhalla',type:'Water Dark Ride'},{name:'Carousel',type:'Carousel'},
+    {name:'Ghost Train',type:'Dark Ride'},{name:'Alice in Wonderland',type:'Dark Ride'},
+    {name:'Flying Machines',type:'Classic Flat Ride'},{name:'Avatar Airbender',type:'Flying Coaster'},
+    {name:'Nickelodeon Streak',type:'Wooden Coaster'},
+  ]},
+];
+
+let db = loadDB();
+let currentParkId  = null;
+let currentSort    = 'alpha'; // 'alpha' | 'ridden'
+let visitRideCounts = {};  // rideId -> count for the log-visit modal
+let activeTab = 'visits';
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const d=JSON.parse(raw); return { parks:d.parks||[], rides:d.rides||[], rideLogs:d.rideLogs||[] }; }
+  } catch(e) {}
+  return { parks:[], rides:[], rideLogs:[], _new:true };
+}
+function saveDB() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e) {} }
+function uid()      { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function thisYear() { return new Date().getFullYear(); }
+function fmtDate(d) { return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function esc(s)     { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function doPrefill() {
+  PREFILL.forEach(p => {
+    const pid = uid();
+    db.parks.push({ id:pid, name:p.name });
+    p.rides.forEach(r => db.rides.push({ id:uid(), parkId:pid, name:r.name, type:r.type }));
+  });
+  saveDB();
+}
+
+// ── STATS ──
+function refreshStats() {
+  const y = String(thisYear());
+  const logs = db.rideLogs.filter(l => l.date && l.date.startsWith(y));
+  document.getElementById('sTotal').textContent  = logs.length;
+  document.getElementById('sUnique').textContent = new Set(logs.map(l=>l.rideId)).size;
+  document.getElementById('sVisits').textContent = new Set(logs.map(l=>`${l.parkId}__${l.date}`)).size;
+  document.getElementById('yearTag').textContent  = `${thisYear()} Season`;
+}
+
+// ── TAB SWITCHING ──
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  if (tab === 'visits') showView('visits');
+  if (tab === 'parks')  showView('parks');
+}
+
+function showView(name, parkId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  if (name === 'visits')       renderVisits();
+  if (name === 'parks')        renderParks();
+  if (name === 'park-detail' && parkId) {
+    currentParkId = parkId;
+    currentSort = 'alpha';
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sort-alpha').classList.add('active');
+    renderParkDetail(parkId);
+  }
+  refreshStats();
+}
+
+// ── VISITS FEED ──
+function renderVisits() {
+  const feed  = document.getElementById('visitFeed');
+  const empty = document.getElementById('visitEmpty');
+  Array.from(feed.children).forEach(c => { if(c!==empty) c.remove(); });
+
+  // Group rideLogs by parkId + date
+  const visitMap = {};
+  db.rideLogs.forEach(l => {
+    const key = `${l.parkId}__${l.date}`;
+    if (!visitMap[key]) visitMap[key] = { parkId:l.parkId, date:l.date, logs:[] };
+    visitMap[key].logs.push(l);
+  });
+
+  const visits = Object.values(visitMap).sort((a,b) => b.date.localeCompare(a.date));
+
+  if (!visits.length) { empty.style.display=''; return; }
+  empty.style.display = 'none';
+
+  visits.forEach(v => {
+    const park = db.parks.find(p=>p.id===v.parkId);
+    const parkName = park ? park.name : 'Unknown Park';
+    const totalRides = v.logs.length;
+
+    // Count per ride
+    const rideCounts = {};
+    v.logs.forEach(l => { rideCounts[l.rideId] = (rideCounts[l.rideId]||0)+1; });
+
+    const card = document.createElement('div');
+    card.className = 'visit-card';
+
+    const chipsHtml = Object.entries(rideCounts).map(([rideId, cnt]) => {
+      const ride = db.rides.find(r=>r.id===rideId);
+      const name = ride ? ride.name : '?';
+      return `<span class="ride-chip${cnt>1?' multi':''}">${esc(name)}${cnt>1?` ×${cnt}`:''}</span>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="visit-card-header">
+        <div class="visit-card-date-block">
+          <div class="visit-card-park">${esc(parkName)}</div>
+          <div class="visit-card-date">${fmtDate(v.date)}</div>
+        </div>
+        <span class="visit-card-count">${totalRides} ride${totalRides!==1?'s':''}</span>
+        <button class="visit-card-del" onclick="deleteVisit('${v.parkId}','${v.date}')" title="Delete visit">✕</button>
+      </div>
+      <div class="visit-card-rides">${chipsHtml}</div>
+    `;
+    feed.appendChild(card);
+  });
+}
+
+// ── LOG VISIT MODAL ──
+function openLogVisitModal() {
+  visitRideCounts = {};
+
+  // Populate park dropdown
+  const sel = document.getElementById('inp-visit-park');
+  sel.innerHTML = '';
+  if (!db.parks.length) {
+    toast('Add a park first in the Parks & Rides tab!');
+    return;
+  }
+  db.parks.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id; opt.textContent = p.name;
+    sel.appendChild(opt);
+  });
+
+  document.getElementById('inp-visit-date').value = todayStr();
+  document.getElementById('inp-visit-date').max   = todayStr();
+
+  buildVisitRideList(sel.value);
+  sel.onchange = () => buildVisitRideList(sel.value);
+
+  openModal('log-visit');
+}
+
+function buildVisitRideList(parkId) {
+  visitRideCounts = {};
+  const el    = document.getElementById('visitRideList');
+  const rides = db.rides.filter(r=>r.parkId===parkId);
+  el.innerHTML = '';
+  if (!rides.length) {
+    el.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.83rem">No rides added for this park yet.</div>';
+    return;
+  }
+  rides.forEach(ride => {
+    visitRideCounts[ride.id] = 0;
+    const item = document.createElement('div');
+    item.className = 'retro-ride-item'; item.id = `vr-${ride.id}`;
+    item.innerHTML = `
+      <div class="retro-check" id="vrc-${ride.id}"></div>
+      <div class="retro-ride-name">${esc(ride.name)}</div>
+      <div class="retro-count-ctrl">
+        <button class="retro-count-btn" onclick="adjVisitRide(event,'${ride.id}',-1)">−</button>
+        <span class="retro-count-val" id="vrcv-${ride.id}">1</span>
+        <button class="retro-count-btn" onclick="adjVisitRide(event,'${ride.id}',1)">+</button>
+      </div>
+    `;
+    item.addEventListener('click', e => { if(e.target.closest('.retro-count-btn'))return; toggleVisitRide(ride.id); });
+    el.appendChild(item);
+  });
+}
+
+function toggleVisitRide(rideId) {
+  visitRideCounts[rideId] = visitRideCounts[rideId]>0 ? 0 : 1;
+  const on = visitRideCounts[rideId]>0;
+  document.getElementById(`vr-${rideId}`).classList.toggle('checked', on);
+  document.getElementById(`vrc-${rideId}`).textContent = on ? '✓' : '';
+  if (on) document.getElementById(`vrcv-${rideId}`).textContent = '1';
+}
+
+function adjVisitRide(e, rideId, delta) {
+  e.stopPropagation();
+  visitRideCounts[rideId] = Math.max(1, (visitRideCounts[rideId]||1) + delta);
+  document.getElementById(`vrcv-${rideId}`).textContent = visitRideCounts[rideId];
+}
+
+function submitLogVisit() {
+  const parkId = document.getElementById('inp-visit-park').value;
+  const date   = document.getElementById('inp-visit-date').value;
+  if (!date) { document.getElementById('inp-visit-date').focus(); return; }
+  const selected = Object.entries(visitRideCounts).filter(([,c])=>c>0);
+  if (!selected.length) { toast('Select at least one ride!'); return; }
+
+  selected.forEach(([rideId,count]) => {
+    for (let i=0; i<count; i++) {
+      db.rideLogs.push({ id:uid(), rideId, parkId, date });
+    }
+  });
+  saveDB(); closeModal('log-visit');
+  renderVisits(); refreshStats();
+  toast(`Visit saved — ${selected.length} ride${selected.length!==1?'s':''} logged 🎟️`);
+}
+
+// ── DELETE VISIT ──
+function deleteVisit(parkId, date) {
+  if (!confirm(`Delete the visit on ${fmtDate(date)}?`)) return;
+  db.rideLogs = db.rideLogs.filter(l=>!(l.parkId===parkId&&l.date===date));
+  saveDB(); renderVisits(); refreshStats(); toast('Visit removed');
+}
+
+// ── PARKS LIST ──
+function renderParks() {
+  const list  = document.getElementById('parkList');
+  const empty = document.getElementById('parkEmpty');
+  document.getElementById('parkCountBadge').textContent = db.parks.length;
+  Array.from(list.children).forEach(c=>{ if(c!==empty) c.remove(); });
+  if (!db.parks.length) { empty.style.display=''; return; }
+  empty.style.display='none';
+  db.parks.forEach(park => {
+    const rCount = db.rides.filter(r=>r.parkId===park.id).length;
+    const card = document.createElement('div');
+    card.className = 'park-card';
+    card.innerHTML = `
+      <div class="park-card-info">
+        <div class="park-card-name">${esc(park.name)}</div>
+        <div class="park-card-meta">🎢 ${rCount} ride${rCount!==1?'s':''}</div>
+      </div>
+      <button class="park-card-del" onclick="deletePark(event,'${park.id}')">✕</button>
+      <span class="park-card-arrow">›</span>
+    `;
+    card.addEventListener('click', e => { if(e.target.closest('.park-card-del'))return; showView('park-detail',park.id); });
+    list.appendChild(card);
+  });
+}
+
+// ── SORT ──
+function setSort(mode) {
+  currentSort = mode;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`sort-${mode}`).classList.add('active');
+  if (currentParkId) renderRideList(currentParkId);
+}
+
+// ── PARK DETAIL ──
+function renderParkDetail(parkId) {
+  const park = db.parks.find(p=>p.id===parkId);
+  if (!park) { showView('parks'); return; }
+  document.getElementById('detailParkName').textContent = park.name;
+  renderRideList(parkId);
+}
+
+function renderRideList(parkId) {
+  const list  = document.getElementById('rideList');
+  const empty = document.getElementById('rideEmpty');
+  const y     = String(thisYear());
+  let rides   = db.rides.filter(r=>r.parkId===parkId);
+  document.getElementById('rideCountBadge').textContent = rides.length;
+  Array.from(list.children).forEach(c=>{ if(c!==empty) c.remove(); });
+  if (!rides.length) { empty.style.display=''; return; }
+  empty.style.display='none';
+
+  // Count rides ridden this year per ride
+  const riddenCount = {};
+  db.rideLogs.filter(l=>l.parkId===parkId && l.date.startsWith(y))
+    .forEach(l=>{ riddenCount[l.rideId] = (riddenCount[l.rideId]||0)+1; });
+
+  // Sort
+  if (currentSort === 'alpha') {
+    rides = [...rides].sort((a,b) => a.name.localeCompare(b.name));
+  } else {
+    rides = [...rides].sort((a,b) => (riddenCount[b.id]||0) - (riddenCount[a.id]||0) || a.name.localeCompare(b.name));
+  }
+
+  rides.forEach(ride => {
+    const count = riddenCount[ride.id] || 0;
+    const row = document.createElement('div');
+    row.className = 'ride-row';
+    row.innerHTML = `
+      <div class="ride-row-info">
+        <div class="ride-row-name">${esc(ride.name)}</div>
+        <div class="ride-row-type">${esc(ride.type||'Ride')}</div>
+      </div>
+      <span class="ride-row-count${count>0?' has-rides':''}">${count>0 ? `×${count}` : '—'}</span>
+      <button class="ride-del-btn" onclick="deleteRide(event,'${ride.id}','${parkId}')">✕</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ── ADD / DELETE ──
+function submitAddPark() {
+  const name = document.getElementById('inp-park-name').value.trim();
+  if (!name) { document.getElementById('inp-park-name').focus(); return; }
+  db.parks.push({ id:uid(), name });
+  saveDB(); closeModal('add-park'); renderParks(); toast(`${name} added!`);
+}
+
+function submitAddRide() {
+  const name = document.getElementById('inp-ride-name').value.trim();
+  const type = document.getElementById('inp-ride-type').value.trim();
+  if (!name) { document.getElementById('inp-ride-name').focus(); return; }
+  db.rides.push({ id:uid(), parkId:currentParkId, name, type:type||'Ride' });
+  saveDB(); closeModal('add-ride'); renderRideList(currentParkId); toast(`${name} added!`);
+}
+
+function deletePark(e, parkId) {
+  e.stopPropagation();
+  if (!confirm('Delete this park and all its data?')) return;
+  db.parks    = db.parks.filter(p=>p.id!==parkId);
+  db.rides    = db.rides.filter(r=>r.parkId!==parkId);
+  db.rideLogs = db.rideLogs.filter(l=>l.parkId!==parkId);
+  saveDB(); renderParks(); refreshStats();
+}
+
+function deleteRide(e, rideId, parkId) {
+  e.stopPropagation();
+  if (!confirm('Remove this ride?')) return;
+  db.rides    = db.rides.filter(r=>r.id!==rideId);
+  db.rideLogs = db.rideLogs.filter(l=>l.rideId!==rideId);
+  saveDB(); renderRideList(parkId); refreshStats();
+}
+
+// ── MODALS ──
+function openModal(name) {
+  if (name==='add-park') document.getElementById('inp-park-name').value = '';
+  if (name==='add-ride') { document.getElementById('inp-ride-name').value=''; document.getElementById('inp-ride-type').value=''; }
+  document.getElementById(`modal-${name}`).classList.add('open');
+  setTimeout(() => { const f=document.querySelector(`#modal-${name} input:not([type=date])`); if(f)f.focus(); }, 80);
+}
+function closeModal(name) { document.getElementById(`modal-${name}`).classList.remove('open'); }
+function handleOverlayClick(e, name) { if(e.target===document.getElementById(`modal-${name}`)) closeModal(name); }
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') ['log-visit','add-park','add-ride'].forEach(n=>closeModal(n));
+  if (e.key==='Enter') {
+    if (document.getElementById('modal-add-park').classList.contains('open')) submitAddPark();
+    if (document.getElementById('modal-add-ride').classList.contains('open')) submitAddRide();
+  }
+});
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── INIT ──
+if (db._new) { delete db._new; doPrefill(); }
+renderVisits();
+refreshStats();
+</script>
+</body>
+</html>
