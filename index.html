@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Season Pass</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root {
   --purple:  #2e1065;
@@ -18,7 +20,6 @@
   --border:  #d8d0f0;
   --white:   #ffffff;
   --red:     #c44b6b;
-  --green:   #1a7b5e;
   --r:       12px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,27 +32,35 @@ body::before {
 #app { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 0 80px; }
 
 /* ── HEADER ── */
-.site-header {
-  background: var(--purple); padding: 22px 24px 18px; text-align: center;
-  position: relative; border-bottom: 3px solid var(--yellow);
-}
-.site-header::after {
-  content: ''; position: absolute; bottom: -9px; left: 0; right: 0; height: 5px;
-  background: repeating-linear-gradient(90deg, var(--yellow) 0, var(--yellow) 8px, transparent 8px, transparent 14px);
-}
+.site-header { background: var(--purple); padding: 22px 24px 18px; text-align: center; position: relative; border-bottom: 3px solid var(--yellow); }
+.site-header::after { content: ''; position: absolute; bottom: -9px; left: 0; right: 0; height: 5px; background: repeating-linear-gradient(90deg, var(--yellow) 0, var(--yellow) 8px, transparent 8px, transparent 14px); }
+.header-inner { position: relative; display: flex; align-items: center; justify-content: center; }
+.sync-icon-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: rgba(255,255,255,0.5); transition: all 0.15s; }
+.sync-icon-btn:hover { background: rgba(255,255,255,0.14); color: var(--yellow); }
+
+/* ── LOGO ── */
 .logo-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.logo-badge {
-  width: 56px; height: 56px; flex-shrink: 0; background: var(--yellow); border-radius: 10px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: 3px 3px 0 var(--yellow2), inset 0 1px 0 rgba(255,255,255,0.3);
-  position: relative; overflow: hidden;
-}
+.logo-badge { width: 56px; height: 56px; flex-shrink: 0; background: var(--yellow); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 3px 3px 0 var(--yellow2), inset 0 1px 0 rgba(255,255,255,0.3); position: relative; overflow: hidden; }
 .logo-badge::before { content: ''; position: absolute; inset: 4px; border: 1.5px dashed rgba(46,16,101,0.25); border-radius: 6px; }
 .logo-badge-sp { font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 900; color: var(--purple); line-height: 1; position: relative; z-index: 1; }
 .logo-badge-star { font-size: 0.55rem; letter-spacing: 3px; color: var(--purple); opacity: 0.4; position: relative; z-index: 1; margin-top: 2px; }
 .logo-text { text-align: left; }
 .logo-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--yellow); line-height: 1; letter-spacing: -0.5px; text-shadow: 0 2px 0 rgba(0,0,0,0.35); }
 .logo-sub { font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+
+/* ── SYNC STATUS BAR ── */
+.sync-bar { background: var(--purple2); border-bottom: 1px solid rgba(255,255,255,0.07); padding: 5px 16px; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; transition: background 0.15s; }
+.sync-bar:hover { background: #3a1570; }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; transition: background 0.3s; }
+.sync-dot.local   { background: #7c6fa0; }
+.sync-dot.synced  { background: #4ade80; }
+.sync-dot.syncing { background: var(--yellow); animation: pulse-dot 1s ease infinite; }
+.sync-dot.error   { background: #f87171; }
+@keyframes pulse-dot { 0%,100%{opacity:1}50%{opacity:0.3} }
+.sync-lbl { font-size: 0.63rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.38); }
+.sync-lbl.synced  { color: #4ade80; }
+.sync-lbl.syncing { color: var(--yellow); }
+.sync-lbl.error   { color: #f87171; }
 
 /* ── STATS ── */
 .stats-year-tag { background: var(--purple2); color: var(--yellow); font-size: 0.6rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 5px 0 4px; }
@@ -63,12 +72,7 @@ body::before {
 
 /* ── NAV TABS ── */
 .nav-tabs { background: var(--purple2); display: flex; border-bottom: 1px solid rgba(255,255,255,0.08); }
-.nav-tab {
-  flex: 1; padding: 11px 8px 10px; text-align: center;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  color: rgba(255,255,255,0.45); cursor: pointer; border: none; background: none;
-  border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all 0.15s;
-}
+.nav-tab { flex: 1; padding: 11px 8px 10px; text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.45); cursor: pointer; border: none; background: none; border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
 .nav-tab:hover { color: rgba(255,255,255,0.75); }
 .nav-tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
 
@@ -90,49 +94,34 @@ body::before {
 .btn-cancel:hover { border-color: var(--purple); color: var(--purple); }
 .btn-confirm { flex: 1; padding: 13px; background: var(--purple); color: var(--yellow); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
 .btn-confirm:hover { background: var(--purple2); }
+.btn-danger { padding: 10px 16px; background: transparent; color: var(--red); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 700; border: 1.5px solid var(--red); border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+.btn-danger:hover { background: var(--red); color: white; }
 
 /* ── EMPTY ── */
 .empty { text-align: center; padding: 44px 20px; color: var(--muted); }
 .empty .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.45; }
 .empty p { font-size: 0.88rem; font-weight: 500; line-height: 1.6; max-width: 280px; margin: 0 auto; }
 
-/* ── VISITS FEED ── */
+/* ── VISIT CARDS ── */
 .visit-feed { display: flex; flex-direction: column; gap: 10px; }
-
-.visit-card {
-  background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r);
-  overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s;
-}
+.visit-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r); overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
 .visit-card:hover { border-color: var(--purple3); box-shadow: 0 3px 14px rgba(76,29,149,0.09); }
-
-.visit-card-header {
-  display: flex; align-items: center; gap: 12px;
-  padding: 13px 16px 12px; border-bottom: 1px solid var(--border);
-  background: var(--cream);
-}
+.visit-card-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px 12px; border-bottom: 1px solid var(--border); background: var(--cream); }
 .visit-card-date-block { flex: 1; min-width: 0; }
 .visit-card-park { font-weight: 700; font-size: 0.95rem; color: var(--purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .visit-card-date { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 1px; }
 .visit-card-count { background: var(--purple); color: var(--yellow); font-size: 0.72rem; font-weight: 800; border-radius: 99px; padding: 3px 11px; white-space: nowrap; flex-shrink: 0; }
-.visit-card-del { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.9rem; padding: 4px 2px 4px 8px; transition: color 0.15s; flex-shrink: 0; }
+.visit-card-edit { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.95rem; padding: 4px 3px; transition: color 0.15s; flex-shrink: 0; line-height: 1; }
+.visit-card-edit:hover { color: var(--purple3); }
+.visit-card-del { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.9rem; padding: 4px 2px; transition: color 0.15s; flex-shrink: 0; }
 .visit-card-del:hover { color: var(--red); }
-
 .visit-card-rides { padding: 10px 16px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
-.ride-chip {
-  background: var(--cream); border: 1px solid var(--border); border-radius: 99px;
-  padding: 4px 12px; font-size: 0.75rem; font-weight: 600; color: var(--purple2);
-  white-space: nowrap;
-}
+.ride-chip { background: var(--cream); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; color: var(--purple2); white-space: nowrap; }
 .ride-chip.multi { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
 
-/* ── PARK LIST (manage tab) ── */
+/* ── PARK LIST ── */
 .park-list { display: flex; flex-direction: column; gap: 10px; }
-.park-card {
-  background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r);
-  padding: 14px 18px; cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
-  display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden;
-}
+.park-card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r); padding: 14px 18px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
 .park-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--yellow); opacity: 0; transition: opacity 0.15s; }
 .park-card:hover { border-color: var(--purple3); box-shadow: 0 3px 14px rgba(76,29,149,0.09); transform: translateY(-1px); }
 .park-card:hover::before { opacity: 1; }
@@ -144,20 +133,20 @@ body::before {
 .park-card-del { background: none; border: none; cursor: pointer; color: var(--border); font-size: 1rem; padding: 4px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
 .park-card-del:hover { color: var(--red); }
 
-/* ── PARK DETAIL (ride management) ── */
+/* ── PARK DETAIL ── */
 .park-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1.5px solid var(--border); }
 .back-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1.4rem; padding: 2px 6px 2px 0; line-height: 1; transition: color 0.15s; flex-shrink: 0; }
 .back-btn:hover { color: var(--purple); }
 .park-detail-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--purple); flex: 1; }
 
-/* ── RIDE ROWS ── */
-.ride-list { display: flex; flex-direction: column; gap: 8px; }
 /* ── SORT TOGGLE ── */
 .sort-toggle { display: flex; gap: 4px; margin-left: auto; }
 .sort-btn { padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
 .sort-btn:hover { border-color: var(--purple3); color: var(--purple3); }
 .sort-btn.active { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
 
+/* ── RIDE ROWS ── */
+.ride-list { display: flex; flex-direction: column; gap: 8px; }
 .ride-row { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--r); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
 .ride-row-info { flex: 1; min-width: 0; }
 .ride-row-name { font-weight: 700; font-size: 0.93rem; color: var(--purple); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -167,21 +156,22 @@ body::before {
 .ride-del-btn { background: none; border: none; cursor: pointer; color: var(--border); font-size: 0.9rem; padding: 4px; border-radius: 6px; transition: color 0.15s; flex-shrink: 0; }
 .ride-del-btn:hover { color: var(--red); }
 
-/* ── MODAL ── */
+/* ── MODALS ── */
 .modal-overlay { position: fixed; inset: 0; background: rgba(20,0,50,0.72); z-index: 200; display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); }
 .modal-overlay.open { display: flex; animation: fadeIn 0.18s ease both; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeIn { from{opacity:0}to{opacity:1} }
 .modal { background: var(--page); border-radius: 20px 20px 0 0; padding: 28px 22px 40px; width: 100%; max-width: 680px; animation: slideUp 0.26s cubic-bezier(0.34,1.4,0.64,1) both; border-top: 3px solid var(--yellow); max-height: 90vh; overflow-y: auto; }
-@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes slideUp { from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1} }
 .modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--purple); margin-bottom: 20px; }
 .field { margin-bottom: 16px; }
 .field label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 6px; }
-.field input, .field select { width: 100%; padding: 12px 14px; background: var(--white); border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--purple); transition: border-color 0.15s, box-shadow 0.15s; appearance: none; }
-.field input:focus, .field select:focus { outline: none; border-color: var(--purple3); box-shadow: 0 0 0 3px rgba(109,40,217,0.12); }
+.field input, .field select, .field textarea { width: 100%; padding: 12px 14px; background: var(--white); border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--purple); transition: border-color 0.15s, box-shadow 0.15s; appearance: none; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--purple3); box-shadow: 0 0 0 3px rgba(109,40,217,0.12); }
 .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237c6fa0' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+.field textarea { font-family: monospace; font-size: 0.8rem; resize: vertical; min-height: 120px; }
 .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
-/* ── RETRO CHECKLIST ── */
+/* ── RIDE CHECKLIST (in visit modal) ── */
 .retro-ride-list { max-height: 280px; overflow-y: auto; border: 2px solid var(--border); border-radius: 10px; background: var(--white); }
 .retro-ride-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
 .retro-ride-item:last-child { border-bottom: none; }
@@ -196,6 +186,22 @@ body::before {
 .retro-count-btn:hover { background: var(--border); }
 .retro-count-val { font-size: 0.85rem; font-weight: 700; color: var(--purple); min-width: 18px; text-align: center; }
 
+/* ── FIREBASE SETUP MODAL ── */
+.setup-steps { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.setup-step { display: flex; gap: 12px; align-items: flex-start; }
+.step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--purple); color: var(--yellow); font-size: 0.78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-body { flex: 1; }
+.step-title { font-weight: 700; font-size: 0.9rem; color: var(--purple); }
+.step-desc { font-size: 0.78rem; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+.step-link { color: var(--purple3); font-weight: 700; }
+.step-code { font-family: monospace; font-size: 0.72rem; background: var(--cream); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; color: var(--purple); }
+.rules-box { background: var(--purple); color: #c4b5fd; font-family: monospace; font-size: 0.78rem; border-radius: 8px; padding: 12px 14px; margin-top: 6px; line-height: 1.6; }
+.connected-box { background: rgba(74,222,128,0.08); border: 1.5px solid #4ade80; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+.connected-box-title { font-weight: 700; color: #166534; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+.connected-box-url { font-size: 0.74rem; color: var(--muted); margin-top: 4px; word-break: break-all; }
+.fb-error { display: none; background: rgba(196,75,107,0.1); border: 1.5px solid var(--red); border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; color: var(--red); font-weight: 600; margin-bottom: 14px; }
+.modal-divider { border: none; border-top: 1.5px solid var(--border); margin: 18px 0; }
+
 /* ── TOAST ── */
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--purple); color: var(--yellow); font-weight: 700; font-size: 0.85rem; padding: 11px 22px; border-radius: 99px; border: 2px solid var(--yellow); opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 300; white-space: nowrap; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -209,17 +215,25 @@ body::before {
 <div id="app">
 
   <header class="site-header">
-    <div class="logo-wrap">
-      <div class="logo-badge">
-        <span class="logo-badge-sp">SP</span>
-        <span class="logo-badge-star">✦ ✦ ✦</span>
+    <div class="header-inner">
+      <div class="logo-wrap">
+        <div class="logo-badge">
+          <span class="logo-badge-sp">SP</span>
+          <span class="logo-badge-star">✦ ✦ ✦</span>
+        </div>
+        <div class="logo-text">
+          <div class="logo-title">Season Pass</div>
+          <div class="logo-sub">Theme Park Ride Tracker</div>
+        </div>
       </div>
-      <div class="logo-text">
-        <div class="logo-title">Season Pass</div>
-        <div class="logo-sub">Theme Park Ride Tracker</div>
-      </div>
+      <button class="sync-icon-btn" onclick="openModal('firebase')" title="Cloud sync settings">☁️</button>
     </div>
   </header>
+
+  <div class="sync-bar" id="syncBar" onclick="openModal('firebase')">
+    <div class="sync-dot local" id="syncDot"></div>
+    <span class="sync-lbl" id="syncLbl">Local only — tap to set up cloud sync</span>
+  </div>
 
   <div class="stats-year-tag" id="yearTag">2025 Season</div>
   <div class="stats-banner">
@@ -230,15 +244,15 @@ body::before {
 
   <nav class="nav-tabs">
     <button class="nav-tab active" id="tab-visits" onclick="switchTab('visits')">Visits</button>
-    <button class="nav-tab" id="tab-parks"  onclick="switchTab('parks')">Parks &amp; Rides</button>
+    <button class="nav-tab" id="tab-parks" onclick="switchTab('parks')">Parks &amp; Rides</button>
   </nav>
 
   <div class="content">
 
-    <!-- ══ VISITS TAB ══ -->
+    <!-- VISITS TAB -->
     <div class="view active" id="view-visits">
       <div class="ornament">✦ ✦ ✦</div>
-      <button class="btn-primary" onclick="openLogVisitModal()">+ Log a Visit</button>
+      <button class="btn-primary" onclick="openVisitModal()">+ Log a Visit</button>
       <div class="visit-feed" id="visitFeed">
         <div class="empty" id="visitEmpty">
           <div class="empty-icon">🎟️</div>
@@ -247,7 +261,7 @@ body::before {
       </div>
     </div>
 
-    <!-- ══ PARKS TAB ══ -->
+    <!-- PARKS TAB -->
     <div class="view" id="view-parks">
       <div class="ornament">✦ ✦ ✦</div>
       <div class="section-title">Your Parks <span class="badge" id="parkCountBadge">0</span></div>
@@ -260,7 +274,7 @@ body::before {
       </div>
     </div>
 
-    <!-- ══ PARK DETAIL (not a tab, overlays parks tab) ══ -->
+    <!-- PARK DETAIL -->
     <div class="view" id="view-park-detail">
       <div class="park-detail-header">
         <button class="back-btn" onclick="showView('parks')">←</button>
@@ -270,8 +284,8 @@ body::before {
       <div class="section-title">
         Rides <span class="badge" id="rideCountBadge">0</span>
         <div class="sort-toggle">
-          <button class="sort-btn active" id="sort-alpha" onclick="setSort('alpha')">A–Z</button>
-          <button class="sort-btn" id="sort-ridden" onclick="setSort('ridden')">Most Ridden</button>
+          <button class="sort-btn active" id="sort-alpha"  onclick="setSort('alpha')">A–Z</button>
+          <button class="sort-btn"        id="sort-ridden" onclick="setSort('ridden')">Most Ridden</button>
         </div>
       </div>
       <div class="ride-list" id="rideList">
@@ -282,10 +296,10 @@ body::before {
   </div>
 </div>
 
-<!-- MODAL: LOG VISIT -->
+<!-- ══ MODAL: LOG / EDIT VISIT ══ -->
 <div class="modal-overlay" id="modal-log-visit" onclick="handleOverlayClick(event,'log-visit')">
   <div class="modal">
-    <div class="modal-title">Log a Visit</div>
+    <div class="modal-title" id="visitModalTitle">Log a Visit</div>
     <div class="field">
       <label>Park</label>
       <select id="inp-visit-park"></select>
@@ -300,12 +314,12 @@ body::before {
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('log-visit')">Cancel</button>
-      <button class="btn-confirm" onclick="submitLogVisit()">Save Visit</button>
+      <button class="btn-confirm" onclick="submitVisit()">Save Visit</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: ADD PARK -->
+<!-- ══ MODAL: ADD PARK ══ -->
 <div class="modal-overlay" id="modal-add-park" onclick="handleOverlayClick(event,'add-park')">
   <div class="modal">
     <div class="modal-title">Add a Park</div>
@@ -317,15 +331,15 @@ body::before {
   </div>
 </div>
 
-<!-- MODAL: ADD RIDE -->
+<!-- ══ MODAL: ADD RIDE ══ -->
 <div class="modal-overlay" id="modal-add-ride" onclick="handleOverlayClick(event,'add-ride')">
   <div class="modal">
     <div class="modal-title">Add a Ride</div>
     <div class="field"><label>Ride Name</label><input type="text" id="inp-ride-name" placeholder="e.g. Nemesis Reborn"/></div>
     <div class="field">
       <label>Ride Type</label>
-      <input type="text" id="inp-ride-type" placeholder="e.g. Inverted Coaster" list="ride-type-suggestions"/>
-      <datalist id="ride-type-suggestions">
+      <input type="text" id="inp-ride-type" placeholder="e.g. Inverted Coaster" list="rts"/>
+      <datalist id="rts">
         <option value="Rollercoaster"><option value="Inverted Coaster"><option value="Launch Coaster">
         <option value="Wooden Coaster"><option value="Wing Coaster"><option value="Spinning Coaster">
         <option value="Hypercoaster"><option value="Dive Coaster"><option value="Flying Coaster">
@@ -344,13 +358,90 @@ body::before {
   </div>
 </div>
 
+<!-- ══ MODAL: FIREBASE SYNC ══ -->
+<div class="modal-overlay" id="modal-firebase" onclick="handleOverlayClick(event,'firebase')">
+  <div class="modal">
+    <div class="modal-title">☁️ Cloud Sync</div>
+
+    <!-- Connected state -->
+    <div id="fb-connected-block" style="display:none">
+      <div class="connected-box">
+        <div class="connected-box-title">✅ Connected to Firebase</div>
+        <div class="connected-box-url" id="fb-url-display"></div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:16px">Your data syncs automatically across all devices using this Firebase project.</p>
+      <button class="btn-danger" onclick="disconnectFirebase()">Disconnect</button>
+      <hr class="modal-divider">
+    </div>
+
+    <!-- Setup instructions -->
+    <div id="fb-setup-block">
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:18px;line-height:1.6">Sync your data across every device for free using Google Firebase. Setup takes about 5 minutes.</p>
+      <div class="setup-steps">
+        <div class="setup-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Create a Firebase project</div>
+            <div class="step-desc">Go to <a class="step-link" href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a>, sign in with Google, click <strong>Add project</strong> and give it any name. Disable Analytics when prompted.</div>
+          </div>
+        </div>
+        <div class="setup-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Add a Web App</div>
+            <div class="step-desc">In your project, click the <span class="step-code">&lt;/&gt;</span> Web icon. Give it a nickname, click <strong>Register app</strong>, then copy the <span class="step-code">firebaseConfig</span> object shown.</div>
+          </div>
+        </div>
+        <div class="setup-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Enable Realtime Database</div>
+            <div class="step-desc">In the sidebar go to <strong>Build → Realtime Database → Create Database</strong>. Choose any region, pick <strong>Start in test mode</strong>. Then in the <strong>Rules</strong> tab paste this and click <strong>Publish</strong>:</div>
+            <div class="rules-box">{ "rules": { ".read": true, ".write": true } }</div>
+          </div>
+        </div>
+        <div class="setup-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Paste your config below</div>
+            <div class="step-desc">Paste the entire <span class="step-code">{ ... }</span> config object from step 2.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fb-input-block">
+      <div class="field">
+        <label>Firebase Config</label>
+        <textarea id="inp-firebase-config" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "your-app.firebaseapp.com",
+  "databaseURL": "https://your-app-default-rtdb.firebaseio.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123...",
+  "appId": "1:123...:web:abc..."
+}'></textarea>
+      </div>
+      <div class="fb-error" id="fb-error"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('firebase')">Cancel</button>
+        <button class="btn-confirm" onclick="submitFirebaseConfig()">Connect &amp; Sync</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-// ══════════════════════════════════════════════
-// DATA
-// ══════════════════════════════════════════════
-const STORE_KEY = 'season_pass_v3';
+// ══════════════════════════════════════════════════════
+// DATA MODEL
+// ══════════════════════════════════════════════════════
+const STORE_KEY   = 'season_pass_v3';
+const FB_CONF_KEY = 'season_pass_fb_config';
+const FB_PATH     = 'season_pass';
 
 const PREFILL = [
   { name:'Alton Towers', rides:[
@@ -385,113 +476,244 @@ const PREFILL = [
 ];
 
 let db = loadDB();
-let currentParkId  = null;
-let currentSort    = 'alpha'; // 'alpha' | 'ridden'
-let visitRideCounts = {};  // rideId -> count for the log-visit modal
-let activeTab = 'visits';
+let currentParkId   = null;
+let currentSort     = 'alpha';
+let visitRideCounts = {};   // rideId → count, used by visit modal
+let editingVisit    = null; // { parkId, date } when editing, null when adding new
 
+// Firebase
+let fbApp       = null;
+let fbDB        = null;
+let fbRef       = null;
+let fbDebounce  = null;
+let applyingRemote = false;
+
+// ══════════════════════════════════════════════════════
+// PERSISTENCE
+// ══════════════════════════════════════════════════════
 function loadDB() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) { const d=JSON.parse(raw); return { parks:d.parks||[], rides:d.rides||[], rideLogs:d.rideLogs||[] }; }
-  } catch(e) {}
-  return { parks:[], rides:[], rideLogs:[], _new:true };
+    if (raw) { const d=JSON.parse(raw); return {parks:d.parks||[],rides:d.rides||[],rideLogs:d.rideLogs||[],lastModified:d.lastModified||0}; }
+  } catch(e){}
+  return {parks:[],rides:[],rideLogs:[],lastModified:0,_new:true};
 }
-function saveDB() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e) {} }
-function uid()      { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function saveDB() {
+  db.lastModified = Date.now();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){}
+  if (fbRef && !applyingRemote) pushToFirebase();
+}
+function doPrefill() {
+  PREFILL.forEach(p => {
+    const pid = uid();
+    db.parks.push({id:pid,name:p.name});
+    p.rides.forEach(r => db.rides.push({id:uid(),parkId:pid,name:r.name,type:r.type}));
+  });
+  saveDB();
+}
+
+// ══════════════════════════════════════════════════════
+// FIREBASE
+// ══════════════════════════════════════════════════════
+function savedFbConfig() {
+  try { const r=localStorage.getItem(FB_CONF_KEY); return r?JSON.parse(r):null; } catch(e){return null;}
+}
+
+function initFirebase(config) {
+  try {
+    if (fbApp) { try{fbApp.delete();}catch(e){} fbApp=null; fbDB=null; fbRef=null; }
+    fbApp = firebase.initializeApp(config, 'sp-' + Date.now());
+    fbDB  = firebase.database(fbApp);
+    fbRef = fbDB.ref(FB_PATH);
+    setSyncStatus('syncing','Connecting…');
+
+    fbRef.once('value').then(snap => {
+      const remote = snap.val();
+      if (remote && remote.lastModified > (db.lastModified||0)) {
+        applyingRemote = true;
+        db = {parks:remote.parks||[],rides:remote.rides||[],rideLogs:remote.rideLogs||[],lastModified:remote.lastModified};
+        localStorage.setItem(STORE_KEY, JSON.stringify(db));
+        applyingRemote = false;
+        renderCurrentView(); refreshStats();
+        toast('Data loaded from cloud ☁️');
+      } else { pushToFirebase(); }
+
+      fbRef.on('value', snap => {
+        if (applyingRemote) return;
+        const remote = snap.val();
+        if (remote && remote.lastModified > db.lastModified) {
+          applyingRemote = true;
+          db = {parks:remote.parks||[],rides:remote.rides||[],rideLogs:remote.rideLogs||[],lastModified:remote.lastModified};
+          localStorage.setItem(STORE_KEY, JSON.stringify(db));
+          applyingRemote = false;
+          renderCurrentView(); refreshStats();
+        }
+        setSyncStatus('synced','Synced ✓');
+      }, () => setSyncStatus('error','Sync error'));
+
+      setSyncStatus('synced','Synced ✓');
+    }).catch(() => setSyncStatus('error','Connection failed'));
+    return true;
+  } catch(e) { console.error(e); return false; }
+}
+
+function pushToFirebase() {
+  if (!fbRef) return;
+  clearTimeout(fbDebounce);
+  setSyncStatus('syncing','Syncing…');
+  fbDebounce = setTimeout(() => {
+    fbRef.set({parks:db.parks,rides:db.rides,rideLogs:db.rideLogs,lastModified:db.lastModified})
+      .then(()=>setSyncStatus('synced','Synced ✓'))
+      .catch(()=>setSyncStatus('error','Sync failed'));
+  }, 700);
+}
+
+function setSyncStatus(state, label) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLbl');
+  dot.className = `sync-dot ${state}`;
+  lbl.className = `sync-lbl ${state}`;
+  lbl.textContent = label;
+}
+
+function submitFirebaseConfig() {
+  const raw = document.getElementById('inp-firebase-config').value.trim();
+  const errEl = document.getElementById('fb-error');
+  errEl.style.display = 'none';
+  if (!raw) { showFbError('Please paste your Firebase config.'); return; }
+
+  let config;
+  try {
+    let json = raw.replace(/^const\s+\w+\s*=\s*/,'').replace(/;?\s*$/,'').replace(/([{,]\s*)(\w+)\s*:/g,'$1"$2":').replace(/'/g,'"');
+    config = JSON.parse(json);
+  } catch(e) {
+    try { const fn=new Function(`"use strict";return (${raw.replace(/^const\s+\w+\s*=\s*/,'')})`); config=fn(); } catch(e2) {
+      showFbError('Could not parse the config. Paste the full { … } object from Firebase.'); return;
+    }
+  }
+  if (!config.databaseURL) { showFbError('Missing databaseURL — make sure you enabled Realtime Database and copied the full config.'); return; }
+
+  const ok = initFirebase(config);
+  if (!ok) { showFbError('Failed to connect. Check your config and try again.'); return; }
+
+  localStorage.setItem(FB_CONF_KEY, JSON.stringify(config));
+  closeModal('firebase'); updateFbModalState();
+  toast('Firebase connected! Syncing… ☁️');
+}
+
+function disconnectFirebase() {
+  if (!confirm('Disconnect Firebase? Your local data stays safe.')) return;
+  if (fbRef) { fbRef.off(); fbRef=null; }
+  if (fbApp) { try{fbApp.delete();}catch(e){} fbApp=null; }
+  fbDB = null;
+  localStorage.removeItem(FB_CONF_KEY);
+  setSyncStatus('local','Local only — tap to set up cloud sync');
+  updateFbModalState(); closeModal('firebase');
+  toast('Firebase disconnected');
+}
+
+function showFbError(msg) { const el=document.getElementById('fb-error'); el.textContent=msg; el.style.display='block'; }
+
+function updateFbModalState() {
+  const on = !!fbRef;
+  document.getElementById('fb-connected-block').style.display = on ? '' : 'none';
+  document.getElementById('fb-setup-block').style.display     = on ? 'none' : '';
+  document.getElementById('fb-input-block').style.display     = on ? 'none' : '';
+  if (on) {
+    const conf = savedFbConfig();
+    document.getElementById('fb-url-display').textContent = conf?.databaseURL || '';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function uid()      { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function todayStr() { return new Date().toISOString().slice(0,10); }
 function thisYear() { return new Date().getFullYear(); }
 function fmtDate(d) { return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
 function esc(s)     { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-function doPrefill() {
-  PREFILL.forEach(p => {
-    const pid = uid();
-    db.parks.push({ id:pid, name:p.name });
-    p.rides.forEach(r => db.rides.push({ id:uid(), parkId:pid, name:r.name, type:r.type }));
-  });
-  saveDB();
-}
-
-// ── STATS ──
 function refreshStats() {
   const y = String(thisYear());
-  const logs = db.rideLogs.filter(l => l.date && l.date.startsWith(y));
+  const logs = db.rideLogs.filter(l=>l.date&&l.date.startsWith(y));
   document.getElementById('sTotal').textContent  = logs.length;
   document.getElementById('sUnique').textContent = new Set(logs.map(l=>l.rideId)).size;
   document.getElementById('sVisits').textContent = new Set(logs.map(l=>`${l.parkId}__${l.date}`)).size;
   document.getElementById('yearTag').textContent  = `${thisYear()} Season`;
 }
 
-// ── TAB SWITCHING ──
+// ══════════════════════════════════════════════════════
+// VIEWS
+// ══════════════════════════════════════════════════════
 function switchTab(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
   document.getElementById(`tab-${tab}`).classList.add('active');
-  if (tab === 'visits') showView('visits');
-  if (tab === 'parks')  showView('parks');
+  showView(tab === 'visits' ? 'visits' : 'parks');
 }
 
 function showView(name, parkId) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
-  if (name === 'visits')       renderVisits();
-  if (name === 'parks')        renderParks();
-  if (name === 'park-detail' && parkId) {
-    currentParkId = parkId;
-    currentSort = 'alpha';
-    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  if (name==='visits')       renderVisits();
+  if (name==='parks')        renderParks();
+  if (name==='park-detail' && parkId) {
+    currentParkId = parkId; currentSort = 'alpha';
+    document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
     document.getElementById('sort-alpha').classList.add('active');
     renderParkDetail(parkId);
   }
   refreshStats();
 }
 
-// ── VISITS FEED ──
+function renderCurrentView() {
+  if (document.getElementById('view-visits').classList.contains('active'))      renderVisits();
+  if (document.getElementById('view-parks').classList.contains('active'))       renderParks();
+  if (document.getElementById('view-park-detail').classList.contains('active') && currentParkId) renderParkDetail(currentParkId);
+}
+
+// ══════════════════════════════════════════════════════
+// VISITS
+// ══════════════════════════════════════════════════════
 function renderVisits() {
   const feed  = document.getElementById('visitFeed');
   const empty = document.getElementById('visitEmpty');
-  Array.from(feed.children).forEach(c => { if(c!==empty) c.remove(); });
+  Array.from(feed.children).forEach(c=>{if(c!==empty)c.remove();});
 
-  // Group rideLogs by parkId + date
   const visitMap = {};
   db.rideLogs.forEach(l => {
     const key = `${l.parkId}__${l.date}`;
-    if (!visitMap[key]) visitMap[key] = { parkId:l.parkId, date:l.date, logs:[] };
+    if (!visitMap[key]) visitMap[key] = {parkId:l.parkId, date:l.date, logs:[]};
     visitMap[key].logs.push(l);
   });
-
-  const visits = Object.values(visitMap).sort((a,b) => b.date.localeCompare(a.date));
+  const visits = Object.values(visitMap).sort((a,b)=>b.date.localeCompare(a.date));
 
   if (!visits.length) { empty.style.display=''; return; }
-  empty.style.display = 'none';
+  empty.style.display='none';
 
   visits.forEach(v => {
     const park = db.parks.find(p=>p.id===v.parkId);
     const parkName = park ? park.name : 'Unknown Park';
-    const totalRides = v.logs.length;
-
-    // Count per ride
+    const total    = v.logs.length;
     const rideCounts = {};
-    v.logs.forEach(l => { rideCounts[l.rideId] = (rideCounts[l.rideId]||0)+1; });
+    v.logs.forEach(l=>{ rideCounts[l.rideId]=(rideCounts[l.rideId]||0)+1; });
+
+    const chipsHtml = Object.entries(rideCounts).map(([rideId,cnt])=>{
+      const ride = db.rides.find(r=>r.id===rideId);
+      return `<span class="ride-chip${cnt>1?' multi':''}">${esc(ride?ride.name:'?')}${cnt>1?` ×${cnt}`:''}</span>`;
+    }).join('');
 
     const card = document.createElement('div');
     card.className = 'visit-card';
-
-    const chipsHtml = Object.entries(rideCounts).map(([rideId, cnt]) => {
-      const ride = db.rides.find(r=>r.id===rideId);
-      const name = ride ? ride.name : '?';
-      return `<span class="ride-chip${cnt>1?' multi':''}">${esc(name)}${cnt>1?` ×${cnt}`:''}</span>`;
-    }).join('');
-
     card.innerHTML = `
       <div class="visit-card-header">
         <div class="visit-card-date-block">
           <div class="visit-card-park">${esc(parkName)}</div>
           <div class="visit-card-date">${fmtDate(v.date)}</div>
         </div>
-        <span class="visit-card-count">${totalRides} ride${totalRides!==1?'s':''}</span>
-        <button class="visit-card-del" onclick="deleteVisit('${v.parkId}','${v.date}')" title="Delete visit">✕</button>
+        <span class="visit-card-count">${total} ride${total!==1?'s':''}</span>
+        <button class="visit-card-edit" onclick="openEditVisitModal('${v.parkId}','${v.date}')" title="Edit visit">✏️</button>
+        <button class="visit-card-del"  onclick="deleteVisit('${v.parkId}','${v.date}')" title="Delete visit">✕</button>
       </div>
       <div class="visit-card-rides">${chipsHtml}</div>
     `;
@@ -499,105 +721,129 @@ function renderVisits() {
   });
 }
 
-// ── LOG VISIT MODAL ──
-function openLogVisitModal() {
-  visitRideCounts = {};
+// ══════════════════════════════════════════════════════
+// VISIT MODAL (shared for log + edit)
+// ══════════════════════════════════════════════════════
+function openVisitModal(preselectedParkId, preselectedDate, existingCounts) {
+  // existingCounts: { rideId: count } when editing, undefined when new
+  editingVisit = (preselectedParkId && preselectedDate)
+    ? { parkId: preselectedParkId, date: preselectedDate }
+    : null;
 
-  // Populate park dropdown
+  document.getElementById('visitModalTitle').textContent = editingVisit ? 'Edit Visit' : 'Log a Visit';
+
   const sel = document.getElementById('inp-visit-park');
   sel.innerHTML = '';
-  if (!db.parks.length) {
-    toast('Add a park first in the Parks & Rides tab!');
-    return;
-  }
+  if (!db.parks.length) { toast('Add a park first in the Parks & Rides tab!'); return; }
   db.parks.forEach(p => {
     const opt = document.createElement('option');
     opt.value = p.id; opt.textContent = p.name;
+    if (p.id === preselectedParkId) opt.selected = true;
     sel.appendChild(opt);
   });
 
-  document.getElementById('inp-visit-date').value = todayStr();
-  document.getElementById('inp-visit-date').max   = todayStr();
+  const dateInp = document.getElementById('inp-visit-date');
+  dateInp.value = preselectedDate || todayStr();
+  dateInp.max   = todayStr();
 
-  buildVisitRideList(sel.value);
-  sel.onchange = () => buildVisitRideList(sel.value);
+  // Lock park/date selectors when editing (to avoid changing the visit identity)
+  sel.disabled      = !!editingVisit;
+  dateInp.disabled  = !!editingVisit;
+
+  buildVisitRideList(sel.value, existingCounts);
+  sel.onchange = () => { if (!editingVisit) buildVisitRideList(sel.value); };
 
   openModal('log-visit');
 }
 
-function buildVisitRideList(parkId) {
+function openEditVisitModal(parkId, date) {
+  // Build existing ride counts for this visit
+  const existing = {};
+  db.rideLogs.filter(l=>l.parkId===parkId&&l.date===date).forEach(l=>{
+    existing[l.rideId] = (existing[l.rideId]||0)+1;
+  });
+  openVisitModal(parkId, date, existing);
+}
+
+function buildVisitRideList(parkId, existingCounts) {
   visitRideCounts = {};
   const el    = document.getElementById('visitRideList');
   const rides = db.rides.filter(r=>r.parkId===parkId);
   el.innerHTML = '';
   if (!rides.length) {
-    el.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.83rem">No rides added for this park yet.</div>';
+    el.innerHTML='<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.83rem">No rides added for this park yet.</div>';
     return;
   }
   rides.forEach(ride => {
-    visitRideCounts[ride.id] = 0;
+    const preset = existingCounts?.[ride.id] || 0;
+    visitRideCounts[ride.id] = preset;
     const item = document.createElement('div');
-    item.className = 'retro-ride-item'; item.id = `vr-${ride.id}`;
+    item.className = `retro-ride-item${preset>0?' checked':''}`;
+    item.id = `vr-${ride.id}`;
     item.innerHTML = `
-      <div class="retro-check" id="vrc-${ride.id}"></div>
+      <div class="retro-check" id="vrc-${ride.id}">${preset>0?'✓':''}</div>
       <div class="retro-ride-name">${esc(ride.name)}</div>
       <div class="retro-count-ctrl">
-        <button class="retro-count-btn" onclick="adjVisitRide(event,'${ride.id}',-1)">−</button>
-        <span class="retro-count-val" id="vrcv-${ride.id}">1</span>
-        <button class="retro-count-btn" onclick="adjVisitRide(event,'${ride.id}',1)">+</button>
+        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',-1)">−</button>
+        <span class="retro-count-val" id="vrcv-${ride.id}">${preset||1}</span>
+        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',1)">+</button>
       </div>
     `;
-    item.addEventListener('click', e => { if(e.target.closest('.retro-count-btn'))return; toggleVisitRide(ride.id); });
+    item.addEventListener('click', e=>{if(e.target.closest('.retro-count-btn'))return; toggleVR(ride.id);});
     el.appendChild(item);
   });
 }
 
-function toggleVisitRide(rideId) {
+function toggleVR(rideId) {
   visitRideCounts[rideId] = visitRideCounts[rideId]>0 ? 0 : 1;
   const on = visitRideCounts[rideId]>0;
   document.getElementById(`vr-${rideId}`).classList.toggle('checked', on);
-  document.getElementById(`vrc-${rideId}`).textContent = on ? '✓' : '';
+  document.getElementById(`vrc-${rideId}`).textContent = on?'✓':'';
   if (on) document.getElementById(`vrcv-${rideId}`).textContent = '1';
 }
 
-function adjVisitRide(e, rideId, delta) {
+function adjVR(e, rideId, delta) {
   e.stopPropagation();
-  visitRideCounts[rideId] = Math.max(1, (visitRideCounts[rideId]||1) + delta);
+  visitRideCounts[rideId] = Math.max(1, (visitRideCounts[rideId]||1)+delta);
   document.getElementById(`vrcv-${rideId}`).textContent = visitRideCounts[rideId];
 }
 
-function submitLogVisit() {
+function submitVisit() {
   const parkId = document.getElementById('inp-visit-park').value;
   const date   = document.getElementById('inp-visit-date').value;
   if (!date) { document.getElementById('inp-visit-date').focus(); return; }
   const selected = Object.entries(visitRideCounts).filter(([,c])=>c>0);
   if (!selected.length) { toast('Select at least one ride!'); return; }
 
-  selected.forEach(([rideId,count]) => {
-    for (let i=0; i<count; i++) {
-      db.rideLogs.push({ id:uid(), rideId, parkId, date });
-    }
+  // Remove old logs for this visit if editing
+  if (editingVisit) {
+    db.rideLogs = db.rideLogs.filter(l=>!(l.parkId===editingVisit.parkId&&l.date===editingVisit.date));
+  }
+  selected.forEach(([rideId,count])=>{
+    for (let i=0;i<count;i++) db.rideLogs.push({id:uid(),rideId,parkId,date});
   });
-  saveDB(); closeModal('log-visit');
-  renderVisits(); refreshStats();
-  toast(`Visit saved — ${selected.length} ride${selected.length!==1?'s':''} logged 🎟️`);
+
+  saveDB(); closeModal('log-visit'); renderVisits(); refreshStats();
+  toast(editingVisit ? `Visit updated — ${selected.length} ride${selected.length!==1?'s':''} 🎟️` : `Visit saved — ${selected.length} ride${selected.length!==1?'s':''} logged 🎟️`);
+  editingVisit = null;
 }
 
-// ── DELETE VISIT ──
 function deleteVisit(parkId, date) {
   if (!confirm(`Delete the visit on ${fmtDate(date)}?`)) return;
   db.rideLogs = db.rideLogs.filter(l=>!(l.parkId===parkId&&l.date===date));
   saveDB(); renderVisits(); refreshStats(); toast('Visit removed');
 }
 
-// ── PARKS LIST ──
+// ══════════════════════════════════════════════════════
+// PARKS & RIDES
+// ══════════════════════════════════════════════════════
 function renderParks() {
   const list  = document.getElementById('parkList');
   const empty = document.getElementById('parkEmpty');
   document.getElementById('parkCountBadge').textContent = db.parks.length;
-  Array.from(list.children).forEach(c=>{ if(c!==empty) c.remove(); });
+  Array.from(list.children).forEach(c=>{if(c!==empty)c.remove();});
   if (!db.parks.length) { empty.style.display=''; return; }
-  empty.style.display='none';
+  empty.style.display = 'none';
   db.parks.forEach(park => {
     const rCount = db.rides.filter(r=>r.parkId===park.id).length;
     const card = document.createElement('div');
@@ -610,25 +856,23 @@ function renderParks() {
       <button class="park-card-del" onclick="deletePark(event,'${park.id}')">✕</button>
       <span class="park-card-arrow">›</span>
     `;
-    card.addEventListener('click', e => { if(e.target.closest('.park-card-del'))return; showView('park-detail',park.id); });
+    card.addEventListener('click', e=>{if(e.target.closest('.park-card-del'))return; showView('park-detail',park.id);});
     list.appendChild(card);
   });
 }
 
-// ── SORT ──
-function setSort(mode) {
-  currentSort = mode;
-  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(`sort-${mode}`).classList.add('active');
-  if (currentParkId) renderRideList(currentParkId);
-}
-
-// ── PARK DETAIL ──
 function renderParkDetail(parkId) {
   const park = db.parks.find(p=>p.id===parkId);
   if (!park) { showView('parks'); return; }
   document.getElementById('detailParkName').textContent = park.name;
   renderRideList(parkId);
+}
+
+function setSort(mode) {
+  currentSort = mode;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`sort-${mode}`).classList.add('active');
+  if (currentParkId) renderRideList(currentParkId);
 }
 
 function renderRideList(parkId) {
@@ -637,24 +881,19 @@ function renderRideList(parkId) {
   const y     = String(thisYear());
   let rides   = db.rides.filter(r=>r.parkId===parkId);
   document.getElementById('rideCountBadge').textContent = rides.length;
-  Array.from(list.children).forEach(c=>{ if(c!==empty) c.remove(); });
+  Array.from(list.children).forEach(c=>{if(c!==empty)c.remove();});
   if (!rides.length) { empty.style.display=''; return; }
-  empty.style.display='none';
+  empty.style.display = 'none';
 
-  // Count rides ridden this year per ride
   const riddenCount = {};
-  db.rideLogs.filter(l=>l.parkId===parkId && l.date.startsWith(y))
-    .forEach(l=>{ riddenCount[l.rideId] = (riddenCount[l.rideId]||0)+1; });
+  db.rideLogs.filter(l=>l.parkId===parkId&&l.date.startsWith(y)).forEach(l=>{riddenCount[l.rideId]=(riddenCount[l.rideId]||0)+1;});
 
-  // Sort
-  if (currentSort === 'alpha') {
-    rides = [...rides].sort((a,b) => a.name.localeCompare(b.name));
-  } else {
-    rides = [...rides].sort((a,b) => (riddenCount[b.id]||0) - (riddenCount[a.id]||0) || a.name.localeCompare(b.name));
-  }
+  rides = currentSort==='alpha'
+    ? [...rides].sort((a,b)=>a.name.localeCompare(b.name))
+    : [...rides].sort((a,b)=>(riddenCount[b.id]||0)-(riddenCount[a.id]||0)||a.name.localeCompare(b.name));
 
   rides.forEach(ride => {
-    const count = riddenCount[ride.id] || 0;
+    const count = riddenCount[ride.id]||0;
     const row = document.createElement('div');
     row.className = 'ride-row';
     row.innerHTML = `
@@ -662,18 +901,17 @@ function renderRideList(parkId) {
         <div class="ride-row-name">${esc(ride.name)}</div>
         <div class="ride-row-type">${esc(ride.type||'Ride')}</div>
       </div>
-      <span class="ride-row-count${count>0?' has-rides':''}">${count>0 ? `×${count}` : '—'}</span>
+      <span class="ride-row-count${count>0?' has-rides':''}">${count>0?`×${count}`:'—'}</span>
       <button class="ride-del-btn" onclick="deleteRide(event,'${ride.id}','${parkId}')">✕</button>
     `;
     list.appendChild(row);
   });
 }
 
-// ── ADD / DELETE ──
 function submitAddPark() {
   const name = document.getElementById('inp-park-name').value.trim();
   if (!name) { document.getElementById('inp-park-name').focus(); return; }
-  db.parks.push({ id:uid(), name });
+  db.parks.push({id:uid(),name});
   saveDB(); closeModal('add-park'); renderParks(); toast(`${name} added!`);
 }
 
@@ -681,7 +919,7 @@ function submitAddRide() {
   const name = document.getElementById('inp-ride-name').value.trim();
   const type = document.getElementById('inp-ride-type').value.trim();
   if (!name) { document.getElementById('inp-ride-name').focus(); return; }
-  db.rides.push({ id:uid(), parkId:currentParkId, name, type:type||'Ride' });
+  db.rides.push({id:uid(),parkId:currentParkId,name,type:type||'Ride'});
   saveDB(); closeModal('add-ride'); renderRideList(currentParkId); toast(`${name} added!`);
 }
 
@@ -702,34 +940,45 @@ function deleteRide(e, rideId, parkId) {
   saveDB(); renderRideList(parkId); refreshStats();
 }
 
-// ── MODALS ──
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
 function openModal(name) {
-  if (name==='add-park') document.getElementById('inp-park-name').value = '';
+  if (name==='add-park') document.getElementById('inp-park-name').value='';
   if (name==='add-ride') { document.getElementById('inp-ride-name').value=''; document.getElementById('inp-ride-type').value=''; }
+  if (name==='firebase') { document.getElementById('fb-error').style.display='none'; document.getElementById('inp-firebase-config').value=''; updateFbModalState(); }
   document.getElementById(`modal-${name}`).classList.add('open');
-  setTimeout(() => { const f=document.querySelector(`#modal-${name} input:not([type=date])`); if(f)f.focus(); }, 80);
+  setTimeout(()=>{ const f=document.querySelector(`#modal-${name} input:not([type=date])`); if(f&&!f.disabled)f.focus(); }, 80);
 }
 function closeModal(name) { document.getElementById(`modal-${name}`).classList.remove('open'); }
-function handleOverlayClick(e, name) { if(e.target===document.getElementById(`modal-${name}`)) closeModal(name); }
+function handleOverlayClick(e, name) { if(e.target===document.getElementById(`modal-${name}`))closeModal(name); }
 
-document.addEventListener('keydown', e => {
-  if (e.key==='Escape') ['log-visit','add-park','add-ride'].forEach(n=>closeModal(n));
+document.addEventListener('keydown', e=>{
+  if (e.key==='Escape') ['log-visit','add-park','add-ride','firebase'].forEach(n=>closeModal(n));
   if (e.key==='Enter') {
     if (document.getElementById('modal-add-park').classList.contains('open')) submitAddPark();
     if (document.getElementById('modal-add-ride').classList.contains('open')) submitAddRide();
   }
 });
 
-// ── TOAST ──
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
 let toastTimer;
 function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
 }
 
-// ── INIT ──
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
 if (db._new) { delete db._new; doPrefill(); }
+
+const savedConf = savedFbConfig();
+if (savedConf) { setSyncStatus('syncing','Connecting…'); initFirebase(savedConf); }
+
 renderVisits();
 refreshStats();
 </script>
