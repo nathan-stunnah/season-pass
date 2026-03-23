@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Season Pass</title>
+<title>Season Pass — Theme Park Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -64,7 +64,7 @@ body::before {
 
 /* ── STATS ── */
 .stats-year-tag { background: var(--purple2); color: var(--yellow); font-size: 0.6rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 5px 0 4px; }
-.stats-banner { background: var(--yellow); padding: 16px 20px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.stats-banner { background: var(--yellow); padding: 16px 20px; display: grid; grid-template-columns: repeat(4, 1fr); }
 .stat-block { text-align: center; padding: 4px 8px; border-right: 1px solid rgba(46,16,101,0.15); }
 .stat-block:last-child { border-right: none; }
 .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--purple); line-height: 1; display: block; }
@@ -118,6 +118,7 @@ body::before {
 .visit-card-rides { padding: 10px 16px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
 .ride-chip { background: var(--cream); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; font-size: 0.75rem; font-weight: 600; color: var(--purple2); white-space: nowrap; }
 .ride-chip.multi { background: var(--purple); border-color: var(--purple); color: var(--yellow); }
+.ride-chip.coaster { background: rgba(240,192,64,0.2); border-color: rgba(201,154,24,0.45); }
 
 /* ── PARK LIST ── */
 .park-list { display: flex; flex-direction: column; gap: 10px; }
@@ -209,6 +210,38 @@ body::before {
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: var(--page); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+.season-focus { background: var(--page); padding: 18px; display: grid; gap: 12px; border-bottom: 1px solid var(--border); }
+.focus-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.focus-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; box-shadow: 0 10px 30px rgba(46,16,101,0.06); }
+.focus-card.primary { background: linear-gradient(135deg, rgba(109,40,217,0.08), rgba(240,192,64,0.15)); }
+.focus-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.focus-value { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--purple); line-height: 1.1; }
+.focus-value.focus-small { font-size: 1.15rem; }
+.focus-sub { margin-top: 6px; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+.goal-progress { margin-top: 12px; height: 10px; border-radius: 999px; background: rgba(46,16,101,0.08); overflow: hidden; }
+.goal-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--purple3), var(--yellow)); }
+.mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+.mini-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; }
+.mini-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+.mini-value { margin-top: 8px; font-size: 1rem; font-weight: 700; color: var(--purple); }
+.mini-sub { margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
+.leaderboard { display: grid; gap: 10px; margin-bottom: 16px; }
+.leaderboard-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; display: flex; align-items: center; gap: 12px; }
+.leaderboard-rank { width: 32px; height: 32px; border-radius: 50%; background: var(--cream); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--purple); flex-shrink: 0; }
+.leaderboard-main { flex: 1; }
+.leaderboard-title { font-weight: 700; color: var(--purple); }
+.leaderboard-meta { margin-top: 3px; font-size: 0.78rem; color: var(--muted); }
+.leaderboard-count { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--purple); }
+.coaster-list .ride-row { align-items: flex-start; }
+.ride-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 9px; border-radius: 999px; background: var(--cream); border: 1px solid var(--border); color: var(--purple2); font-size: 0.72rem; font-weight: 700; }
+.ride-pill.coaster { background: rgba(240,192,64,0.18); border-color: rgba(201,154,24,0.4); }
+.visit-note { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+.check-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; color: var(--purple); font-size: 0.86rem; font-weight: 600; }
+.check-row input { width: 16px; height: 16px; accent-color: var(--purple3); }
+.field textarea { width: 100%; min-height: 84px; padding: 12px 13px; border-radius: 10px; border: 1.5px solid var(--border); font: inherit; resize: vertical; background: var(--white); color: #1a0a3d; }
+@media (max-width: 560px) { .stats-banner { grid-template-columns: repeat(2, 1fr); gap: 10px 0; } .stat-block:nth-child(2) { border-right: none; } .focus-grid, .mini-grid { grid-template-columns: 1fr; } .nav-tab { font-size: 0.65rem; } }
+
 </style>
 </head>
 <body>
@@ -238,12 +271,35 @@ body::before {
   <div class="stats-year-tag" id="yearTag">2025 Season</div>
   <div class="stats-banner">
     <div class="stat-block"><span class="stat-num" id="sTotal">0</span><span class="stat-label">Total Rides</span></div>
-    <div class="stat-block"><span class="stat-num" id="sUnique">0</span><span class="stat-label">Unique Rides</span></div>
+    <div class="stat-block"><span class="stat-num" id="sCoaster">0</span><span class="stat-label">Coaster Rides</span></div>
+    <div class="stat-block"><span class="stat-num" id="sUnique">0</span><span class="stat-label">Unique Coasters</span></div>
     <div class="stat-block"><span class="stat-num" id="sVisits">0</span><span class="stat-label">Park Visits</span></div>
   </div>
 
+  <section class="season-focus" id="seasonFocus">
+    <div class="focus-card primary">
+      <div class="focus-label">Season Goal</div>
+      <div class="focus-value" id="goalValue">0 / 25</div>
+      <div class="focus-sub" id="goalSub">Set a coaster ride goal for this season.</div>
+      <div class="goal-progress"><span id="goalBar"></span></div>
+    </div>
+    <div class="focus-grid">
+      <div class="focus-card">
+        <div class="focus-label">Most Visited Park</div>
+        <div class="focus-value focus-small" id="insightPark">—</div>
+        <div class="focus-sub" id="insightParkSub">No visits logged yet.</div>
+      </div>
+      <div class="focus-card">
+        <div class="focus-label">Top Coaster</div>
+        <div class="focus-value focus-small" id="insightCoaster">—</div>
+        <div class="focus-sub" id="insightCoasterSub">Log your first coaster lap.</div>
+      </div>
+    </div>
+  </section>
+
   <nav class="nav-tabs">
     <button class="nav-tab active" id="tab-visits" onclick="switchTab('visits')">Visits</button>
+    <button class="nav-tab" id="tab-coasters" onclick="switchTab('coasters')">Coasters</button>
     <button class="nav-tab" id="tab-parks" onclick="switchTab('parks')">Parks &amp; Rides</button>
   </nav>
 
@@ -253,11 +309,33 @@ body::before {
     <div class="view active" id="view-visits">
       <div class="ornament">✦ ✦ ✦</div>
       <button class="btn-primary" onclick="openVisitModal()">+ Log a Visit</button>
+      <div class="mini-grid" id="visitHighlights">
+        <div class="mini-card">
+          <div class="mini-label">This Month</div>
+          <div class="mini-value" id="monthRides">0 rides</div>
+          <div class="mini-sub" id="monthVisits">0 visits</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Last Visit</div>
+          <div class="mini-value" id="lastVisitPark">—</div>
+          <div class="mini-sub" id="lastVisitDate">Start by logging a park day.</div>
+        </div>
+      </div>
       <div class="visit-feed" id="visitFeed">
         <div class="empty" id="visitEmpty">
           <div class="empty-icon">🎟️</div>
           <p>No visits yet. Hit "Log a Visit" to record your first day out!</p>
         </div>
+      </div>
+    </div>
+
+    <!-- COASTERS TAB -->
+    <div class="view" id="view-coasters">
+      <div class="ornament">✦ ✦ ✦</div>
+      <div class="section-title">Coaster Passport <span class="badge" id="coasterCountBadge">0</span></div>
+      <div class="leaderboard" id="coasterLeaderboard"></div>
+      <div class="ride-list coaster-list" id="coasterList">
+        <div class="empty" id="coasterEmpty"><div class="empty-icon">🎢</div><p>Add some rollercoasters to start your coaster passport.</p></div>
       </div>
     </div>
 
@@ -309,6 +387,10 @@ body::before {
       <input type="date" id="inp-visit-date"/>
     </div>
     <div class="field">
+      <label>Trip Notes</label>
+      <textarea id="inp-visit-note" placeholder="Who were you with? New credits? Best moment of the day?"></textarea>
+    </div>
+    <div class="field">
       <label>Rides — tap to select, adjust count</label>
       <div class="retro-ride-list" id="visitRideList"></div>
     </div>
@@ -324,6 +406,7 @@ body::before {
   <div class="modal">
     <div class="modal-title">Add a Park</div>
     <div class="field"><label>Park Name</label><input type="text" id="inp-park-name" placeholder="e.g. Alton Towers"/></div>
+    <div class="field"><label>Location</label><input type="text" id="inp-park-location" placeholder="e.g. Staffordshire, UK"/></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('add-park')">Cancel</button>
       <button class="btn-confirm" onclick="submitAddPark()">Add Park</button>
@@ -351,6 +434,7 @@ body::before {
         <option value="Show / Experience"><option value="Attraction">
       </datalist>
     </div>
+    <div class="check-row"><input type="checkbox" id="inp-ride-coaster" checked /><label for="inp-ride-coaster">This attraction is a rollercoaster</label></div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal('add-ride')">Cancel</button>
       <button class="btn-confirm" onclick="submitAddRide()">Add Ride</button>
@@ -435,136 +519,178 @@ body::before {
 
 <div class="toast" id="toast"></div>
 
+
 <script>
-// ══════════════════════════════════════════════════════
-// DATA MODEL
-// ══════════════════════════════════════════════════════
-const STORE_KEY   = 'season_pass_v3';
+const STORE_KEY   = 'season_pass_v4';
 const FB_CONF_KEY = 'season_pass_fb_config';
 const FB_PATH     = 'season_pass';
+const DEFAULT_GOAL = 25;
 
 const PREFILL = [
-  { name:'Alton Towers', rides:[
-    {name:'Rita',type:'Launch Coaster'},{name:'Wicker Man',type:'Wooden Coaster'},
-    {name:'Th13teen',type:'Mystery Coaster'},{name:'The Smiler',type:'Multi-Inversion Coaster'},
-    {name:'Oblivion',type:'Dive Coaster'},{name:'Nemesis Reborn',type:'Inverted Coaster'},
-    {name:'Galactica',type:'Flying Coaster'},{name:'Toxicator',type:'Flat Ride'},
-    {name:'Hex',type:'Dark Ride'},{name:'Runaway Mine Train',type:'Mine Train Coaster'},
-    {name:'Congo River Rapids',type:'Rapids'},{name:"Marauder's Mayhem",type:'Spinning Ride'},
-    {name:'SEA LIFE',type:'Attraction'},{name:'The Curse of Alton Manor',type:'Dark Ride'},
+  { name:'Alton Towers', location:'Staffordshire, UK', rides:[
+    {name:'Rita',type:'Launch Coaster',isCoaster:true},{name:'Wicker Man',type:'Wooden Coaster',isCoaster:true},
+    {name:'Th13teen',type:'Mystery Coaster',isCoaster:true},{name:'The Smiler',type:'Multi-Inversion Coaster',isCoaster:true},
+    {name:'Oblivion',type:'Dive Coaster',isCoaster:true},{name:'Nemesis Reborn',type:'Inverted Coaster',isCoaster:true},
+    {name:'Galactica',type:'Flying Coaster',isCoaster:true},{name:'Toxicator',type:'Flat Ride',isCoaster:false},
+    {name:'Hex',type:'Dark Ride',isCoaster:false},{name:'Runaway Mine Train',type:'Mine Train Coaster',isCoaster:true},
+    {name:'Congo River Rapids',type:'Rapids',isCoaster:false},{name:"Marauder's Mayhem",type:'Spinning Ride',isCoaster:false},
+    {name:'SEA LIFE',type:'Attraction',isCoaster:false},{name:'The Curse of Alton Manor',type:'Dark Ride',isCoaster:false},
   ]},
-  { name:'Thorpe Park', rides:[
-    {name:'Hyperia',type:'Hypercoaster'},{name:'SAW: The Ride',type:'Euro Fighter Coaster'},
-    {name:'Samurai',type:'Flat Ride'},{name:'Colossus',type:'Multi-Inversion Coaster'},
-    {name:'Zodiac',type:'Flat Ride'},{name:'Rush',type:'Giant Swing'},
-    {name:'Vortex',type:'Suspended Looping'},{name:'Depth Charge',type:'Water Ride'},
-    {name:'The Swarm',type:'Wing Coaster'},{name:'Flying Fish',type:'Junior Coaster'},
-    {name:'Ghost Train',type:'Dark Ride'},{name:'Nemesis Inferno',type:'Inverted Coaster'},
-    {name:'Stealth',type:'Launch Coaster'},{name:'The Walking Dead: The Ride',type:'Dark Coaster'},
-    {name:'Detonator',type:'Drop Tower'},
+  { name:'Thorpe Park', location:'Surrey, UK', rides:[
+    {name:'Hyperia',type:'Hypercoaster',isCoaster:true},{name:'SAW: The Ride',type:'Euro Fighter Coaster',isCoaster:true},
+    {name:'Samurai',type:'Flat Ride',isCoaster:false},{name:'Colossus',type:'Multi-Inversion Coaster',isCoaster:true},
+    {name:'Zodiac',type:'Flat Ride',isCoaster:false},{name:'Rush',type:'Giant Swing',isCoaster:false},
+    {name:'Vortex',type:'Suspended Looping',isCoaster:true},{name:'Depth Charge',type:'Water Ride',isCoaster:false},
+    {name:'The Swarm',type:'Wing Coaster',isCoaster:true},{name:'Flying Fish',type:'Junior Coaster',isCoaster:true},
+    {name:'Ghost Train',type:'Dark Ride',isCoaster:false},{name:'Nemesis Inferno',type:'Inverted Coaster',isCoaster:true},
+    {name:'Stealth',type:'Launch Coaster',isCoaster:true},{name:'The Walking Dead: The Ride',type:'Dark Coaster',isCoaster:true},
+    {name:'Detonator',type:'Drop Tower',isCoaster:false},
   ]},
-  { name:'Blackpool Pleasure Beach', rides:[
-    {name:'The Big One',type:'Hypercoaster'},{name:'Icon',type:'Multi-Launch Coaster'},
-    {name:'Grand National',type:'Wooden Coaster'},{name:'The Big Dipper',type:'Wooden Coaster'},
-    {name:'Aviktus',type:'Flat Ride'},{name:'Steeplechase',type:'Horse Racing Coaster'},
-    {name:'Infusion',type:'Inverted Coaster'},{name:'Launchpad',type:'Drop Tower'},
-    {name:'Valhalla',type:'Water Dark Ride'},{name:'Carousel',type:'Carousel'},
-    {name:'Ghost Train',type:'Dark Ride'},{name:'Alice in Wonderland',type:'Dark Ride'},
-    {name:'Flying Machines',type:'Classic Flat Ride'},{name:'Avatar Airbender',type:'Flying Coaster'},
-    {name:'Nickelodeon Streak',type:'Wooden Coaster'},
+  { name:'Blackpool Pleasure Beach', location:'Blackpool, UK', rides:[
+    {name:'The Big One',type:'Hypercoaster',isCoaster:true},{name:'Icon',type:'Multi-Launch Coaster',isCoaster:true},
+    {name:'Grand National',type:'Wooden Coaster',isCoaster:true},{name:'The Big Dipper',type:'Wooden Coaster',isCoaster:true},
+    {name:'Aviktus',type:'Flat Ride',isCoaster:false},{name:'Steeplechase',type:'Horse Racing Coaster',isCoaster:true},
+    {name:'Infusion',type:'Inverted Coaster',isCoaster:true},{name:'Launchpad',type:'Drop Tower',isCoaster:false},
+    {name:'Valhalla',type:'Water Dark Ride',isCoaster:false},{name:'Carousel',type:'Carousel',isCoaster:false},
+    {name:'Ghost Train',type:'Dark Ride',isCoaster:false},{name:'Alice in Wonderland',type:'Dark Ride',isCoaster:false},
+    {name:'Flying Machines',type:'Classic Flat Ride',isCoaster:false},{name:'Avatar Airbender',type:'Flying Coaster',isCoaster:true},
+    {name:'Nickelodeon Streak',type:'Wooden Coaster',isCoaster:true},
   ]},
 ];
 
 let db = loadDB();
-let currentParkId   = null;
-let currentSort     = 'alpha';
-let visitRideCounts = {};   // rideId → count, used by visit modal
-let editingVisit    = null; // { parkId, date } when editing, null when adding new
+let currentParkId = null;
+let currentSort = 'alpha';
+let visitRideCounts = {};
+let editingVisit = null;
 
-// Firebase
-let fbApp       = null;
-let fbDB        = null;
-let fbRef       = null;
-let fbDebounce  = null;
+let fbApp = null;
+let fbDB = null;
+let fbRef = null;
+let fbDebounce = null;
 let applyingRemote = false;
 
-// ══════════════════════════════════════════════════════
-// PERSISTENCE
-// ══════════════════════════════════════════════════════
 function loadDB() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) { const d=JSON.parse(raw); return {parks:d.parks||[],rides:d.rides||[],rideLogs:d.rideLogs||[],lastModified:d.lastModified||0}; }
-  } catch(e){}
-  return {parks:[],rides:[],rideLogs:[],lastModified:0,_new:true};
+    const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('season_pass_v3');
+    if (raw) return normalizeDB(JSON.parse(raw));
+  } catch (e) {}
+  return normalizeDB({_new:true});
 }
+
+function normalizeDB(data = {}) {
+  const parks = Array.isArray(data.parks) ? data.parks.map(p => ({
+    id: p.id || uid(),
+    name: p.name || 'Untitled Park',
+    location: p.location || ''
+  })) : [];
+  const rides = Array.isArray(data.rides) ? data.rides.map(r => ({
+    id: r.id || uid(),
+    parkId: r.parkId || '',
+    name: r.name || 'Untitled Ride',
+    type: r.type || 'Ride',
+    isCoaster: typeof r.isCoaster === 'boolean' ? r.isCoaster : inferCoaster(r.type || r.name || '')
+  })) : [];
+  const rideLogs = Array.isArray(data.rideLogs) ? data.rideLogs.map(l => ({
+    id: l.id || uid(),
+    rideId: l.rideId,
+    parkId: l.parkId,
+    date: l.date
+  })).filter(l => l.rideId && l.parkId && l.date) : [];
+  const visits = Array.isArray(data.visits) ? data.visits.map(v => ({
+    id: v.id || uid(),
+    parkId: v.parkId,
+    date: v.date,
+    note: v.note || ''
+  })).filter(v => v.parkId && v.date) : [];
+  return {
+    parks,
+    rides,
+    rideLogs,
+    visits,
+    seasonGoal: Number.isFinite(Number(data.seasonGoal)) ? Math.max(1, Number(data.seasonGoal)) : DEFAULT_GOAL,
+    lastModified: data.lastModified || 0,
+    _new: !!data._new
+  };
+}
+
 function saveDB() {
   db.lastModified = Date.now();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch(e){}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
   if (fbRef && !applyingRemote) pushToFirebase();
 }
+
 function doPrefill() {
-  PREFILL.forEach(p => {
-    const pid = uid();
-    db.parks.push({id:pid,name:p.name});
-    p.rides.forEach(r => db.rides.push({id:uid(),parkId:pid,name:r.name,type:r.type}));
+  PREFILL.forEach(park => {
+    const parkId = uid();
+    db.parks.push({id:parkId, name:park.name, location:park.location});
+    park.rides.forEach(ride => db.rides.push({id:uid(), parkId, name:ride.name, type:ride.type, isCoaster:!!ride.isCoaster}));
   });
   saveDB();
 }
 
-// ══════════════════════════════════════════════════════
-// FIREBASE
-// ══════════════════════════════════════════════════════
 function savedFbConfig() {
-  try { const r=localStorage.getItem(FB_CONF_KEY); return r?JSON.parse(r):null; } catch(e){return null;}
+  try { const raw = localStorage.getItem(FB_CONF_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
 }
 
 function initFirebase(config) {
   try {
-    if (fbApp) { try{fbApp.delete();}catch(e){} fbApp=null; fbDB=null; fbRef=null; }
+    if (fbApp) { try { fbApp.delete(); } catch (e) {} }
     fbApp = firebase.initializeApp(config, 'sp-' + Date.now());
-    fbDB  = firebase.database(fbApp);
+    fbDB = firebase.database(fbApp);
     fbRef = fbDB.ref(FB_PATH);
-    setSyncStatus('syncing','Connecting…');
+    setSyncStatus('syncing', 'Connecting…');
 
     fbRef.once('value').then(snap => {
       const remote = snap.val();
-      if (remote && remote.lastModified > (db.lastModified||0)) {
+      if (remote && remote.lastModified > (db.lastModified || 0)) {
         applyingRemote = true;
-        db = {parks:remote.parks||[],rides:remote.rides||[],rideLogs:remote.rideLogs||[],lastModified:remote.lastModified};
+        db = normalizeDB(remote);
         localStorage.setItem(STORE_KEY, JSON.stringify(db));
         applyingRemote = false;
-        renderCurrentView(); refreshStats();
+        renderCurrentView();
+        refreshStats();
         toast('Data loaded from cloud ☁️');
-      } else { pushToFirebase(); }
+      } else {
+        pushToFirebase();
+      }
 
-      fbRef.on('value', snap => {
+      fbRef.on('value', innerSnap => {
         if (applyingRemote) return;
-        const remote = snap.val();
-        if (remote && remote.lastModified > db.lastModified) {
+        const next = innerSnap.val();
+        if (next && next.lastModified > db.lastModified) {
           applyingRemote = true;
-          db = {parks:remote.parks||[],rides:remote.rides||[],rideLogs:remote.rideLogs||[],lastModified:remote.lastModified};
+          db = normalizeDB(next);
           localStorage.setItem(STORE_KEY, JSON.stringify(db));
           applyingRemote = false;
-          renderCurrentView(); refreshStats();
+          renderCurrentView();
+          refreshStats();
         }
-        setSyncStatus('synced','Synced ✓');
-      }, () => setSyncStatus('error','Sync error'));
+        setSyncStatus('synced', 'Synced ✓');
+      }, () => setSyncStatus('error', 'Sync error'));
 
-      setSyncStatus('synced','Synced ✓');
-    }).catch(() => setSyncStatus('error','Connection failed'));
+      setSyncStatus('synced', 'Synced ✓');
+    }).catch(() => setSyncStatus('error', 'Connection failed'));
     return true;
-  } catch(e) { console.error(e); return false; }
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
 }
 
 function pushToFirebase() {
   if (!fbRef) return;
   clearTimeout(fbDebounce);
-  setSyncStatus('syncing','Syncing…');
+  setSyncStatus('syncing', 'Syncing…');
   fbDebounce = setTimeout(() => {
-    fbRef.set({parks:db.parks,rides:db.rides,rideLogs:db.rideLogs,lastModified:db.lastModified})
-      .then(()=>setSyncStatus('synced','Synced ✓'))
-      .catch(()=>setSyncStatus('error','Sync failed'));
+    fbRef.set({
+      parks: db.parks,
+      rides: db.rides,
+      rideLogs: db.rideLogs,
+      visits: db.visits,
+      seasonGoal: db.seasonGoal,
+      lastModified: db.lastModified
+    }).then(() => setSyncStatus('synced', 'Synced ✓')).catch(() => setSyncStatus('error', 'Sync failed'));
   }, 700);
 }
 
@@ -580,86 +706,165 @@ function submitFirebaseConfig() {
   const raw = document.getElementById('inp-firebase-config').value.trim();
   const errEl = document.getElementById('fb-error');
   errEl.style.display = 'none';
-  if (!raw) { showFbError('Please paste your Firebase config.'); return; }
+  if (!raw) return showFbError('Please paste your Firebase config.');
 
   let config;
   try {
-    let json = raw.replace(/^const\s+\w+\s*=\s*/,'').replace(/;?\s*$/,'').replace(/([{,]\s*)(\w+)\s*:/g,'$1"$2":').replace(/'/g,'"');
+    const json = raw.replace(/^const\s+\w+\s*=\s*/, '').replace(/;?\s*$/, '').replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/'/g, '"');
     config = JSON.parse(json);
-  } catch(e) {
-    try { const fn=new Function(`"use strict";return (${raw.replace(/^const\s+\w+\s*=\s*/,'')})`); config=fn(); } catch(e2) {
-      showFbError('Could not parse the config. Paste the full { … } object from Firebase.'); return;
+  } catch (e) {
+    try {
+      const fn = new Function(`"use strict"; return (${raw.replace(/^const\s+\w+\s*=\s*/, '')})`);
+      config = fn();
+    } catch (err) {
+      return showFbError('Could not parse the config. Paste the full { … } object from Firebase.');
     }
   }
-  if (!config.databaseURL) { showFbError('Missing databaseURL — make sure you enabled Realtime Database and copied the full config.'); return; }
 
-  const ok = initFirebase(config);
-  if (!ok) { showFbError('Failed to connect. Check your config and try again.'); return; }
+  if (!config.databaseURL) return showFbError('Missing databaseURL — make sure Realtime Database is enabled.');
+  if (!initFirebase(config)) return showFbError('Failed to connect. Check your config and try again.');
 
   localStorage.setItem(FB_CONF_KEY, JSON.stringify(config));
-  closeModal('firebase'); updateFbModalState();
+  closeModal('firebase');
+  updateFbModalState();
   toast('Firebase connected! Syncing… ☁️');
 }
 
 function disconnectFirebase() {
   if (!confirm('Disconnect Firebase? Your local data stays safe.')) return;
-  if (fbRef) { fbRef.off(); fbRef=null; }
-  if (fbApp) { try{fbApp.delete();}catch(e){} fbApp=null; }
+  if (fbRef) { fbRef.off(); fbRef = null; }
+  if (fbApp) { try { fbApp.delete(); } catch (e) {} fbApp = null; }
   fbDB = null;
   localStorage.removeItem(FB_CONF_KEY);
-  setSyncStatus('local','Local only — tap to set up cloud sync');
-  updateFbModalState(); closeModal('firebase');
+  setSyncStatus('local', 'Local only — tap to set up cloud sync');
+  updateFbModalState();
+  closeModal('firebase');
   toast('Firebase disconnected');
 }
 
-function showFbError(msg) { const el=document.getElementById('fb-error'); el.textContent=msg; el.style.display='block'; }
+function showFbError(msg) {
+  const el = document.getElementById('fb-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
 
 function updateFbModalState() {
-  const on = !!fbRef;
-  document.getElementById('fb-connected-block').style.display = on ? '' : 'none';
-  document.getElementById('fb-setup-block').style.display     = on ? 'none' : '';
-  document.getElementById('fb-input-block').style.display     = on ? 'none' : '';
-  if (on) {
+  const connected = !!fbRef;
+  document.getElementById('fb-connected-block').style.display = connected ? '' : 'none';
+  document.getElementById('fb-setup-block').style.display = connected ? 'none' : '';
+  document.getElementById('fb-input-block').style.display = connected ? 'none' : '';
+  if (connected) {
     const conf = savedFbConfig();
     document.getElementById('fb-url-display').textContent = conf?.databaseURL || '';
   }
 }
 
-// ══════════════════════════════════════════════════════
-// HELPERS
-// ══════════════════════════════════════════════════════
-function uid()      { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-function todayStr() { return new Date().toISOString().slice(0,10); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
 function thisYear() { return new Date().getFullYear(); }
-function fmtDate(d) { return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
-function esc(s)     { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(d) { return new Date(`${d}T12:00:00`).toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function inferCoaster(text='') { return /coaster|hyperia|nemesis|smiler|oblivion|stealth|colossus|icon|rita|wicker|th13teen|swarm|fish|inferno|dipper|big one|streak|avatar/i.test(text); }
 
-function refreshStats() {
-  const y = String(thisYear());
-  const logs = db.rideLogs.filter(l=>l.date&&l.date.startsWith(y));
-  document.getElementById('sTotal').textContent  = logs.length;
-  document.getElementById('sUnique').textContent = new Set(logs.map(l=>l.rideId)).size;
-  document.getElementById('sVisits').textContent = new Set(logs.map(l=>`${l.parkId}__${l.date}`)).size;
-  document.getElementById('yearTag').textContent  = `${thisYear()} Season`;
+function getRideMap() {
+  return Object.fromEntries(db.rides.map(ride => [ride.id, ride]));
 }
 
-// ══════════════════════════════════════════════════════
-// VIEWS
-// ══════════════════════════════════════════════════════
+function getVisitEntries() {
+  const rideMap = getRideMap();
+  const metaMap = Object.fromEntries(db.visits.map(v => [`${v.parkId}__${v.date}`, v]));
+  const grouped = {};
+
+  db.rideLogs.forEach(log => {
+    const key = `${log.parkId}__${log.date}`;
+    if (!grouped[key]) grouped[key] = {parkId:log.parkId, date:log.date, logs:[], note: metaMap[key]?.note || ''};
+    grouped[key].logs.push(log);
+  });
+
+  db.visits.forEach(meta => {
+    const key = `${meta.parkId}__${meta.date}`;
+    if (!grouped[key]) grouped[key] = {parkId:meta.parkId, date:meta.date, logs:[], note:meta.note || ''};
+    grouped[key].note = meta.note || grouped[key].note || '';
+  });
+
+  return Object.values(grouped).map(entry => {
+    const rideCounts = {};
+    let coasterRides = 0;
+    entry.logs.forEach(log => {
+      rideCounts[log.rideId] = (rideCounts[log.rideId] || 0) + 1;
+      if (rideMap[log.rideId]?.isCoaster) coasterRides += 1;
+    });
+    return {...entry, rideCounts, coasterRides, totalRides: entry.logs.length};
+  }).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function refreshStats() {
+  const year = String(thisYear());
+  const rideMap = getRideMap();
+  const yearlyLogs = db.rideLogs.filter(log => (log.date || '').startsWith(year));
+  const coasterLogs = yearlyLogs.filter(log => rideMap[log.rideId]?.isCoaster);
+  const yearlyVisits = getVisitEntries().filter(visit => visit.date.startsWith(year));
+  const parkCounts = {};
+  yearlyVisits.forEach(visit => { parkCounts[visit.parkId] = (parkCounts[visit.parkId] || 0) + 1; });
+  const topParkId = Object.keys(parkCounts).sort((a, b) => parkCounts[b] - parkCounts[a])[0];
+  const topPark = db.parks.find(park => park.id === topParkId);
+  const coasterCounts = {};
+  coasterLogs.forEach(log => { coasterCounts[log.rideId] = (coasterCounts[log.rideId] || 0) + 1; });
+  const topRideId = Object.keys(coasterCounts).sort((a, b) => coasterCounts[b] - coasterCounts[a])[0];
+  const topRide = db.rides.find(ride => ride.id === topRideId);
+  const progress = Math.min(100, Math.round((coasterLogs.length / db.seasonGoal) * 100)) || 0;
+
+  document.getElementById('sTotal').textContent = yearlyLogs.length;
+  document.getElementById('sCoaster').textContent = coasterLogs.length;
+  document.getElementById('sUnique').textContent = new Set(coasterLogs.map(log => log.rideId)).size;
+  document.getElementById('sVisits').textContent = yearlyVisits.length;
+  document.getElementById('yearTag').textContent = `${thisYear()} Season`;
+
+  document.getElementById('goalValue').textContent = `${coasterLogs.length} / ${db.seasonGoal}`;
+  document.getElementById('goalSub').textContent = progress >= 100 ? 'Goal crushed! Pick a bigger target for the next lap.' : `${Math.max(db.seasonGoal - coasterLogs.length, 0)} more coaster rides to hit your season goal.`;
+  document.getElementById('goalBar').style.width = `${progress}%`;
+
+  document.getElementById('insightPark').textContent = topPark ? topPark.name : '—';
+  document.getElementById('insightParkSub').textContent = topPark ? `${parkCounts[topPark.id]} visit${parkCounts[topPark.id] === 1 ? '' : 's'} this year${topPark.location ? ` • ${topPark.location}` : ''}` : 'No visits logged yet.';
+  document.getElementById('insightCoaster').textContent = topRide ? topRide.name : '—';
+  document.getElementById('insightCoasterSub').textContent = topRide ? `${coasterCounts[topRide.id]} ride${coasterCounts[topRide.id] === 1 ? '' : 's'} • ${topRide.type}` : 'Log your first coaster lap.';
+
+  renderVisitHighlights(getVisitEntries());
+}
+
+function renderVisitHighlights(visits) {
+  const month = todayStr().slice(0, 7);
+  const monthVisits = visits.filter(visit => visit.date.startsWith(month));
+  const monthRides = monthVisits.reduce((sum, visit) => sum + visit.totalRides, 0);
+  document.getElementById('monthRides').textContent = `${monthRides} ride${monthRides === 1 ? '' : 's'}`;
+  document.getElementById('monthVisits').textContent = `${monthVisits.length} visit${monthVisits.length === 1 ? '' : 's'} this month`;
+  const latest = visits[0];
+  if (!latest) {
+    document.getElementById('lastVisitPark').textContent = '—';
+    document.getElementById('lastVisitDate').textContent = 'Start by logging a park day.';
+    return;
+  }
+  const park = db.parks.find(p => p.id === latest.parkId);
+  document.getElementById('lastVisitPark').textContent = park ? park.name : 'Unknown Park';
+  document.getElementById('lastVisitDate').textContent = `${fmtDate(latest.date)} • ${latest.totalRides} ride${latest.totalRides === 1 ? '' : 's'}`;
+}
+
 function switchTab(tab) {
-  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(node => node.classList.remove('active'));
   document.getElementById(`tab-${tab}`).classList.add('active');
-  showView(tab === 'visits' ? 'visits' : 'parks');
+  showView(tab);
 }
 
 function showView(name, parkId) {
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(node => node.classList.remove('active'));
   document.getElementById(`view-${name}`).classList.add('active');
-  if (name==='visits')       renderVisits();
-  if (name==='parks')        renderParks();
-  if (name==='park-detail' && parkId) {
-    currentParkId = parkId; currentSort = 'alpha';
-    document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  if (name === 'visits') renderVisits();
+  if (name === 'coasters') renderCoasters();
+  if (name === 'parks') renderParks();
+  if (name === 'park-detail' && parkId) {
+    currentParkId = parkId;
+    currentSort = 'alpha';
+    document.querySelectorAll('.sort-btn').forEach(node => node.classList.remove('active'));
     document.getElementById('sort-alpha').classList.add('active');
     renderParkDetail(parkId);
   }
@@ -667,40 +872,31 @@ function showView(name, parkId) {
 }
 
 function renderCurrentView() {
-  if (document.getElementById('view-visits').classList.contains('active'))      renderVisits();
-  if (document.getElementById('view-parks').classList.contains('active'))       renderParks();
+  if (document.getElementById('view-visits').classList.contains('active')) renderVisits();
+  if (document.getElementById('view-coasters').classList.contains('active')) renderCoasters();
+  if (document.getElementById('view-parks').classList.contains('active')) renderParks();
   if (document.getElementById('view-park-detail').classList.contains('active') && currentParkId) renderParkDetail(currentParkId);
 }
 
-// ══════════════════════════════════════════════════════
-// VISITS
-// ══════════════════════════════════════════════════════
 function renderVisits() {
-  const feed  = document.getElementById('visitFeed');
+  const feed = document.getElementById('visitFeed');
   const empty = document.getElementById('visitEmpty');
-  Array.from(feed.children).forEach(c=>{if(c!==empty)c.remove();});
+  Array.from(feed.children).forEach(node => { if (node !== empty) node.remove(); });
 
-  const visitMap = {};
-  db.rideLogs.forEach(l => {
-    const key = `${l.parkId}__${l.date}`;
-    if (!visitMap[key]) visitMap[key] = {parkId:l.parkId, date:l.date, logs:[]};
-    visitMap[key].logs.push(l);
-  });
-  const visits = Object.values(visitMap).sort((a,b)=>b.date.localeCompare(a.date));
+  const visits = getVisitEntries();
+  if (!visits.length) {
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
 
-  if (!visits.length) { empty.style.display=''; return; }
-  empty.style.display='none';
-
-  visits.forEach(v => {
-    const park = db.parks.find(p=>p.id===v.parkId);
-    const parkName = park ? park.name : 'Unknown Park';
-    const total    = v.logs.length;
-    const rideCounts = {};
-    v.logs.forEach(l=>{ rideCounts[l.rideId]=(rideCounts[l.rideId]||0)+1; });
-
-    const chipsHtml = Object.entries(rideCounts).map(([rideId,cnt])=>{
-      const ride = db.rides.find(r=>r.id===rideId);
-      return `<span class="ride-chip${cnt>1?' multi':''}">${esc(ride?ride.name:'?')}${cnt>1?` ×${cnt}`:''}</span>`;
+  visits.forEach(visit => {
+    const park = db.parks.find(p => p.id === visit.parkId);
+    const chipsHtml = Object.entries(visit.rideCounts).map(([rideId, count]) => {
+      const ride = db.rides.find(item => item.id === rideId);
+      const coasterClass = ride?.isCoaster ? ' coaster' : '';
+      const icon = ride?.isCoaster ? '🎢' : '✨';
+      return `<span class="ride-chip${count > 1 ? ' multi' : ''}${coasterClass}">${icon} ${esc(ride ? ride.name : '?')}${count > 1 ? ` ×${count}` : ''}</span>`;
     }).join('');
 
     const card = document.createElement('div');
@@ -708,200 +904,259 @@ function renderVisits() {
     card.innerHTML = `
       <div class="visit-card-header">
         <div class="visit-card-date-block">
-          <div class="visit-card-park">${esc(parkName)}</div>
-          <div class="visit-card-date">${fmtDate(v.date)}</div>
+          <div class="visit-card-park">${esc(park?.name || 'Unknown Park')}</div>
+          <div class="visit-card-date">${fmtDate(visit.date)}${park?.location ? ` • ${esc(park.location)}` : ''}</div>
         </div>
-        <span class="visit-card-count">${total} ride${total!==1?'s':''}</span>
-        <button class="visit-card-edit" onclick="openEditVisitModal('${v.parkId}','${v.date}')" title="Edit visit">✏️</button>
-        <button class="visit-card-del"  onclick="deleteVisit('${v.parkId}','${v.date}')" title="Delete visit">✕</button>
+        <span class="visit-card-count">${visit.totalRides} ride${visit.totalRides === 1 ? '' : 's'}</span>
+        <button class="visit-card-edit" onclick="openEditVisitModal('${visit.parkId}','${visit.date}')" title="Edit visit">✏️</button>
+        <button class="visit-card-del" onclick="deleteVisit('${visit.parkId}','${visit.date}')" title="Delete visit">✕</button>
       </div>
-      <div class="visit-card-rides">${chipsHtml}</div>
+      <div class="visit-card-rides">${chipsHtml || '<span class="ride-chip">No rides logged</span>'}</div>
+      <div class="visit-note">🎢 ${visit.coasterRides} coaster ride${visit.coasterRides === 1 ? '' : 's'}${visit.note ? `<br>${esc(visit.note)}` : ''}</div>
     `;
     feed.appendChild(card);
   });
 }
 
-// ══════════════════════════════════════════════════════
-// VISIT MODAL (shared for log + edit)
-// ══════════════════════════════════════════════════════
-function openVisitModal(preselectedParkId, preselectedDate, existingCounts) {
-  // existingCounts: { rideId: count } when editing, undefined when new
-  editingVisit = (preselectedParkId && preselectedDate)
-    ? { parkId: preselectedParkId, date: preselectedDate }
-    : null;
+function renderCoasters() {
+  const list = document.getElementById('coasterList');
+  const empty = document.getElementById('coasterEmpty');
+  const leaderboard = document.getElementById('coasterLeaderboard');
+  list.querySelectorAll('.ride-row').forEach(node => node.remove());
+  leaderboard.innerHTML = '';
 
-  document.getElementById('visitModalTitle').textContent = editingVisit ? 'Edit Visit' : 'Log a Visit';
-
-  const sel = document.getElementById('inp-visit-park');
-  sel.innerHTML = '';
-  if (!db.parks.length) { toast('Add a park first in the Parks & Rides tab!'); return; }
-  db.parks.forEach(p => {
-    const opt = document.createElement('option');
-    opt.value = p.id; opt.textContent = p.name;
-    if (p.id === preselectedParkId) opt.selected = true;
-    sel.appendChild(opt);
-  });
-
-  const dateInp = document.getElementById('inp-visit-date');
-  dateInp.value = preselectedDate || todayStr();
-  dateInp.max   = todayStr();
-
-  // Lock park/date selectors when editing (to avoid changing the visit identity)
-  sel.disabled      = !!editingVisit;
-  dateInp.disabled  = !!editingVisit;
-
-  buildVisitRideList(sel.value, existingCounts);
-  sel.onchange = () => { if (!editingVisit) buildVisitRideList(sel.value); };
-
-  openModal('log-visit');
-}
-
-function openEditVisitModal(parkId, date) {
-  // Build existing ride counts for this visit
-  const existing = {};
-  db.rideLogs.filter(l=>l.parkId===parkId&&l.date===date).forEach(l=>{
-    existing[l.rideId] = (existing[l.rideId]||0)+1;
-  });
-  openVisitModal(parkId, date, existing);
-}
-
-function buildVisitRideList(parkId, existingCounts) {
-  visitRideCounts = {};
-  const el    = document.getElementById('visitRideList');
-  const rides = db.rides.filter(r=>r.parkId===parkId);
-  el.innerHTML = '';
-  if (!rides.length) {
-    el.innerHTML='<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.83rem">No rides added for this park yet.</div>';
+  const coasters = db.rides.filter(ride => ride.isCoaster);
+  document.getElementById('coasterCountBadge').textContent = coasters.length;
+  if (!coasters.length) {
+    empty.style.display = '';
     return;
   }
-  rides.forEach(ride => {
-    const preset = existingCounts?.[ride.id] || 0;
-    visitRideCounts[ride.id] = preset;
+  empty.style.display = 'none';
+
+  const rideCounts = {};
+  db.rideLogs.forEach(log => { rideCounts[log.rideId] = (rideCounts[log.rideId] || 0) + 1; });
+  const sorted = [...coasters].sort((a, b) => (rideCounts[b.id] || 0) - (rideCounts[a.id] || 0) || a.name.localeCompare(b.name));
+  sorted.slice(0, 3).forEach((ride, index) => {
+    const park = db.parks.find(p => p.id === ride.parkId);
     const item = document.createElement('div');
-    item.className = `retro-ride-item${preset>0?' checked':''}`;
-    item.id = `vr-${ride.id}`;
+    item.className = 'leaderboard-card';
     item.innerHTML = `
-      <div class="retro-check" id="vrc-${ride.id}">${preset>0?'✓':''}</div>
-      <div class="retro-ride-name">${esc(ride.name)}</div>
-      <div class="retro-count-ctrl">
-        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',-1)">−</button>
-        <span class="retro-count-val" id="vrcv-${ride.id}">${preset||1}</span>
-        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',1)">+</button>
+      <div class="leaderboard-rank">${index + 1}</div>
+      <div class="leaderboard-main">
+        <div class="leaderboard-title">${esc(ride.name)}</div>
+        <div class="leaderboard-meta">${esc(park?.name || 'Unknown Park')} • ${esc(ride.type)}</div>
       </div>
+      <div class="leaderboard-count">${rideCounts[ride.id] || 0}</div>
     `;
-    item.addEventListener('click', e=>{if(e.target.closest('.retro-count-btn'))return; toggleVR(ride.id);});
-    el.appendChild(item);
-  });
-}
-
-function toggleVR(rideId) {
-  visitRideCounts[rideId] = visitRideCounts[rideId]>0 ? 0 : 1;
-  const on = visitRideCounts[rideId]>0;
-  document.getElementById(`vr-${rideId}`).classList.toggle('checked', on);
-  document.getElementById(`vrc-${rideId}`).textContent = on?'✓':'';
-  if (on) document.getElementById(`vrcv-${rideId}`).textContent = '1';
-}
-
-function adjVR(e, rideId, delta) {
-  e.stopPropagation();
-  visitRideCounts[rideId] = Math.max(1, (visitRideCounts[rideId]||1)+delta);
-  document.getElementById(`vrcv-${rideId}`).textContent = visitRideCounts[rideId];
-}
-
-function submitVisit() {
-  const parkId = document.getElementById('inp-visit-park').value;
-  const date   = document.getElementById('inp-visit-date').value;
-  if (!date) { document.getElementById('inp-visit-date').focus(); return; }
-  const selected = Object.entries(visitRideCounts).filter(([,c])=>c>0);
-  if (!selected.length) { toast('Select at least one ride!'); return; }
-
-  // Remove old logs for this visit if editing
-  if (editingVisit) {
-    db.rideLogs = db.rideLogs.filter(l=>!(l.parkId===editingVisit.parkId&&l.date===editingVisit.date));
-  }
-  selected.forEach(([rideId,count])=>{
-    for (let i=0;i<count;i++) db.rideLogs.push({id:uid(),rideId,parkId,date});
+    leaderboard.appendChild(item);
   });
 
-  saveDB(); closeModal('log-visit'); renderVisits(); refreshStats();
-  toast(editingVisit ? `Visit updated — ${selected.length} ride${selected.length!==1?'s':''} 🎟️` : `Visit saved — ${selected.length} ride${selected.length!==1?'s':''} logged 🎟️`);
-  editingVisit = null;
-}
-
-function deleteVisit(parkId, date) {
-  if (!confirm(`Delete the visit on ${fmtDate(date)}?`)) return;
-  db.rideLogs = db.rideLogs.filter(l=>!(l.parkId===parkId&&l.date===date));
-  saveDB(); renderVisits(); refreshStats(); toast('Visit removed');
-}
-
-// ══════════════════════════════════════════════════════
-// PARKS & RIDES
-// ══════════════════════════════════════════════════════
-function renderParks() {
-  const list  = document.getElementById('parkList');
-  const empty = document.getElementById('parkEmpty');
-  document.getElementById('parkCountBadge').textContent = db.parks.length;
-  Array.from(list.children).forEach(c=>{if(c!==empty)c.remove();});
-  if (!db.parks.length) { empty.style.display=''; return; }
-  empty.style.display = 'none';
-  db.parks.forEach(park => {
-    const rCount = db.rides.filter(r=>r.parkId===park.id).length;
-    const card = document.createElement('div');
-    card.className = 'park-card';
-    card.innerHTML = `
-      <div class="park-card-info">
-        <div class="park-card-name">${esc(park.name)}</div>
-        <div class="park-card-meta">🎢 ${rCount} ride${rCount!==1?'s':''}</div>
-      </div>
-      <button class="park-card-del" onclick="deletePark(event,'${park.id}')">✕</button>
-      <span class="park-card-arrow">›</span>
-    `;
-    card.addEventListener('click', e=>{if(e.target.closest('.park-card-del'))return; showView('park-detail',park.id);});
-    list.appendChild(card);
-  });
-}
-
-function renderParkDetail(parkId) {
-  const park = db.parks.find(p=>p.id===parkId);
-  if (!park) { showView('parks'); return; }
-  document.getElementById('detailParkName').textContent = park.name;
-  renderRideList(parkId);
-}
-
-function setSort(mode) {
-  currentSort = mode;
-  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById(`sort-${mode}`).classList.add('active');
-  if (currentParkId) renderRideList(currentParkId);
-}
-
-function renderRideList(parkId) {
-  const list  = document.getElementById('rideList');
-  const empty = document.getElementById('rideEmpty');
-  const y     = String(thisYear());
-  let rides   = db.rides.filter(r=>r.parkId===parkId);
-  document.getElementById('rideCountBadge').textContent = rides.length;
-  Array.from(list.children).forEach(c=>{if(c!==empty)c.remove();});
-  if (!rides.length) { empty.style.display=''; return; }
-  empty.style.display = 'none';
-
-  const riddenCount = {};
-  db.rideLogs.filter(l=>l.parkId===parkId&&l.date.startsWith(y)).forEach(l=>{riddenCount[l.rideId]=(riddenCount[l.rideId]||0)+1;});
-
-  rides = currentSort==='alpha'
-    ? [...rides].sort((a,b)=>a.name.localeCompare(b.name))
-    : [...rides].sort((a,b)=>(riddenCount[b.id]||0)-(riddenCount[a.id]||0)||a.name.localeCompare(b.name));
-
-  rides.forEach(ride => {
-    const count = riddenCount[ride.id]||0;
+  sorted.forEach(ride => {
+    const park = db.parks.find(p => p.id === ride.parkId);
+    const count = rideCounts[ride.id] || 0;
     const row = document.createElement('div');
     row.className = 'ride-row';
     row.innerHTML = `
       <div class="ride-row-info">
         <div class="ride-row-name">${esc(ride.name)}</div>
-        <div class="ride-row-type">${esc(ride.type||'Ride')}</div>
+        <div class="ride-row-type">${esc(park?.name || 'Unknown Park')}</div>
+        <span class="ride-pill coaster">${esc(ride.type)}</span>
       </div>
-      <span class="ride-row-count${count>0?' has-rides':''}">${count>0?`×${count}`:'—'}</span>
+      <span class="ride-row-count${count > 0 ? ' has-rides' : ''}">${count > 0 ? `×${count}` : 'New credit?'}</span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function openVisitModal(preselectedParkId, preselectedDate, existingCounts, existingNote = '') {
+  editingVisit = preselectedParkId && preselectedDate ? {parkId:preselectedParkId, date:preselectedDate} : null;
+  if (!db.parks.length) return toast('Add a park first in Parks & Rides.');
+
+  document.getElementById('visitModalTitle').textContent = editingVisit ? 'Edit Visit' : 'Log a Visit';
+  const parkSelect = document.getElementById('inp-visit-park');
+  parkSelect.innerHTML = '';
+  db.parks.forEach(park => {
+    const option = document.createElement('option');
+    option.value = park.id;
+    option.textContent = park.location ? `${park.name} • ${park.location}` : park.name;
+    if (park.id === preselectedParkId) option.selected = true;
+    parkSelect.appendChild(option);
+  });
+
+  const dateInput = document.getElementById('inp-visit-date');
+  dateInput.value = preselectedDate || todayStr();
+  dateInput.max = todayStr();
+  parkSelect.disabled = !!editingVisit;
+  dateInput.disabled = !!editingVisit;
+  document.getElementById('inp-visit-note').value = existingNote || '';
+
+  buildVisitRideList(parkSelect.value, existingCounts);
+  parkSelect.onchange = () => { if (!editingVisit) buildVisitRideList(parkSelect.value); };
+  openModal('log-visit');
+}
+
+function openEditVisitModal(parkId, date) {
+  const existingCounts = {};
+  db.rideLogs.filter(log => log.parkId === parkId && log.date === date).forEach(log => {
+    existingCounts[log.rideId] = (existingCounts[log.rideId] || 0) + 1;
+  });
+  const meta = db.visits.find(visit => visit.parkId === parkId && visit.date === date);
+  openVisitModal(parkId, date, existingCounts, meta?.note || '');
+}
+
+function buildVisitRideList(parkId, existingCounts = {}) {
+  visitRideCounts = {};
+  const list = document.getElementById('visitRideList');
+  const rides = db.rides.filter(ride => ride.parkId === parkId).sort((a, b) => Number(b.isCoaster) - Number(a.isCoaster) || a.name.localeCompare(b.name));
+  list.innerHTML = '';
+  if (!rides.length) {
+    list.innerHTML = '<div style="padding:14px;text-align:center;color:var(--muted);font-size:0.83rem">No rides added for this park yet.</div>';
+    return;
+  }
+  rides.forEach(ride => {
+    const preset = existingCounts[ride.id] || 0;
+    visitRideCounts[ride.id] = preset;
+    const item = document.createElement('div');
+    item.className = `retro-ride-item${preset > 0 ? ' checked' : ''}`;
+    item.id = `vr-${ride.id}`;
+    item.innerHTML = `
+      <div class="retro-check" id="vrc-${ride.id}">${preset > 0 ? '✓' : ''}</div>
+      <div class="retro-ride-name">${esc(ride.name)}${ride.isCoaster ? ' 🎢' : ''}</div>
+      <div class="retro-count-ctrl">
+        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',-1)">−</button>
+        <span class="retro-count-val" id="vrcv-${ride.id}">${preset || 1}</span>
+        <button class="retro-count-btn" onclick="adjVR(event,'${ride.id}',1)">+</button>
+      </div>
+    `;
+    item.addEventListener('click', event => { if (event.target.closest('.retro-count-btn')) return; toggleVR(ride.id); });
+    list.appendChild(item);
+  });
+}
+
+function toggleVR(rideId) {
+  visitRideCounts[rideId] = visitRideCounts[rideId] > 0 ? 0 : 1;
+  const active = visitRideCounts[rideId] > 0;
+  document.getElementById(`vr-${rideId}`).classList.toggle('checked', active);
+  document.getElementById(`vrc-${rideId}`).textContent = active ? '✓' : '';
+  if (active) document.getElementById(`vrcv-${rideId}`).textContent = '1';
+}
+
+function adjVR(event, rideId, delta) {
+  event.stopPropagation();
+  visitRideCounts[rideId] = Math.max(1, (visitRideCounts[rideId] || 1) + delta);
+  document.getElementById(`vrcv-${rideId}`).textContent = visitRideCounts[rideId];
+  document.getElementById(`vr-${rideId}`).classList.add('checked');
+  document.getElementById(`vrc-${rideId}`).textContent = '✓';
+}
+
+function submitVisit() {
+  const parkId = document.getElementById('inp-visit-park').value;
+  const date = document.getElementById('inp-visit-date').value;
+  const note = document.getElementById('inp-visit-note').value.trim();
+  if (!date) return document.getElementById('inp-visit-date').focus();
+  const selected = Object.entries(visitRideCounts).filter(([, count]) => count > 0);
+  if (!selected.length) return toast('Select at least one ride.');
+
+  if (editingVisit) {
+    db.rideLogs = db.rideLogs.filter(log => !(log.parkId === editingVisit.parkId && log.date === editingVisit.date));
+    db.visits = db.visits.filter(visit => !(visit.parkId === editingVisit.parkId && visit.date === editingVisit.date));
+  }
+
+  selected.forEach(([rideId, count]) => {
+    for (let i = 0; i < count; i += 1) db.rideLogs.push({id:uid(), rideId, parkId, date});
+  });
+  db.visits.push({id:uid(), parkId, date, note});
+
+  saveDB();
+  closeModal('log-visit');
+  renderVisits();
+  refreshStats();
+  editingVisit = null;
+  toast('Visit saved to your season passport 🎟️');
+}
+
+function deleteVisit(parkId, date) {
+  if (!confirm(`Delete the visit on ${fmtDate(date)}?`)) return;
+  db.rideLogs = db.rideLogs.filter(log => !(log.parkId === parkId && log.date === date));
+  db.visits = db.visits.filter(visit => !(visit.parkId === parkId && visit.date === date));
+  saveDB();
+  renderCurrentView();
+  refreshStats();
+  toast('Visit removed');
+}
+
+function renderParks() {
+  const list = document.getElementById('parkList');
+  const empty = document.getElementById('parkEmpty');
+  document.getElementById('parkCountBadge').textContent = db.parks.length;
+  Array.from(list.children).forEach(node => { if (node !== empty) node.remove(); });
+  if (!db.parks.length) {
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  db.parks.forEach(park => {
+    const parkRides = db.rides.filter(ride => ride.parkId === park.id);
+    const coasterCount = parkRides.filter(ride => ride.isCoaster).length;
+    const card = document.createElement('div');
+    card.className = 'park-card';
+    card.innerHTML = `
+      <div class="park-card-info">
+        <div class="park-card-name">${esc(park.name)}</div>
+        <div class="park-card-meta">${park.location ? `${esc(park.location)} • ` : ''}🎢 ${coasterCount} coasters • ${parkRides.length} attractions</div>
+      </div>
+      <button class="park-card-del" onclick="deletePark(event,'${park.id}')">✕</button>
+      <span class="park-card-arrow">›</span>
+    `;
+    card.addEventListener('click', event => { if (event.target.closest('.park-card-del')) return; showView('park-detail', park.id); });
+    list.appendChild(card);
+  });
+}
+
+function renderParkDetail(parkId) {
+  const park = db.parks.find(item => item.id === parkId);
+  if (!park) return showView('parks');
+  document.getElementById('detailParkName').textContent = park.location ? `${park.name} • ${park.location}` : park.name;
+  renderRideList(parkId);
+}
+
+function setSort(mode) {
+  currentSort = mode;
+  document.querySelectorAll('.sort-btn').forEach(node => node.classList.remove('active'));
+  document.getElementById(`sort-${mode}`).classList.add('active');
+  if (currentParkId) renderRideList(currentParkId);
+}
+
+function renderRideList(parkId) {
+  const list = document.getElementById('rideList');
+  const empty = document.getElementById('rideEmpty');
+  const rideCounts = {};
+  db.rideLogs.filter(log => log.parkId === parkId).forEach(log => { rideCounts[log.rideId] = (rideCounts[log.rideId] || 0) + 1; });
+  let rides = db.rides.filter(ride => ride.parkId === parkId);
+  document.getElementById('rideCountBadge').textContent = rides.length;
+  Array.from(list.children).forEach(node => { if (node !== empty) node.remove(); });
+  if (!rides.length) {
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  rides = currentSort === 'alpha'
+    ? [...rides].sort((a, b) => Number(b.isCoaster) - Number(a.isCoaster) || a.name.localeCompare(b.name))
+    : [...rides].sort((a, b) => (rideCounts[b.id] || 0) - (rideCounts[a.id] || 0) || a.name.localeCompare(b.name));
+
+  rides.forEach(ride => {
+    const row = document.createElement('div');
+    const count = rideCounts[ride.id] || 0;
+    row.className = 'ride-row';
+    row.innerHTML = `
+      <div class="ride-row-info">
+        <div class="ride-row-name">${esc(ride.name)}</div>
+        <div class="ride-row-type">${esc(ride.type || 'Ride')}</div>
+        <span class="ride-pill${ride.isCoaster ? ' coaster' : ''}">${ride.isCoaster ? 'Rollercoaster' : 'Attraction'}</span>
+      </div>
+      <span class="ride-row-count${count > 0 ? ' has-rides' : ''}">${count > 0 ? `×${count}` : '—'}</span>
       <button class="ride-del-btn" onclick="deleteRide(event,'${ride.id}','${parkId}')">✕</button>
     `;
     list.appendChild(row);
@@ -910,77 +1165,124 @@ function renderRideList(parkId) {
 
 function submitAddPark() {
   const name = document.getElementById('inp-park-name').value.trim();
-  if (!name) { document.getElementById('inp-park-name').focus(); return; }
-  db.parks.push({id:uid(),name});
-  saveDB(); closeModal('add-park'); renderParks(); toast(`${name} added!`);
+  const location = document.getElementById('inp-park-location').value.trim();
+  if (!name) return document.getElementById('inp-park-name').focus();
+  db.parks.push({id:uid(), name, location});
+  saveDB();
+  closeModal('add-park');
+  renderParks();
+  refreshStats();
+  toast(`${name} added to your passport`);
 }
 
 function submitAddRide() {
   const name = document.getElementById('inp-ride-name').value.trim();
-  const type = document.getElementById('inp-ride-type').value.trim();
-  if (!name) { document.getElementById('inp-ride-name').focus(); return; }
-  db.rides.push({id:uid(),parkId:currentParkId,name,type:type||'Ride'});
-  saveDB(); closeModal('add-ride'); renderRideList(currentParkId); toast(`${name} added!`);
+  const type = document.getElementById('inp-ride-type').value.trim() || 'Ride';
+  const isCoaster = document.getElementById('inp-ride-coaster').checked;
+  if (!name) return document.getElementById('inp-ride-name').focus();
+  db.rides.push({id:uid(), parkId:currentParkId, name, type, isCoaster});
+  saveDB();
+  closeModal('add-ride');
+  renderRideList(currentParkId);
+  renderCoasters();
+  refreshStats();
+  toast(`${name} added!`);
 }
 
-function deletePark(e, parkId) {
-  e.stopPropagation();
+function deletePark(event, parkId) {
+  event.stopPropagation();
   if (!confirm('Delete this park and all its data?')) return;
-  db.parks    = db.parks.filter(p=>p.id!==parkId);
-  db.rides    = db.rides.filter(r=>r.parkId!==parkId);
-  db.rideLogs = db.rideLogs.filter(l=>l.parkId!==parkId);
-  saveDB(); renderParks(); refreshStats();
+  const rideIds = new Set(db.rides.filter(ride => ride.parkId === parkId).map(ride => ride.id));
+  db.parks = db.parks.filter(park => park.id !== parkId);
+  db.rides = db.rides.filter(ride => ride.parkId !== parkId);
+  db.rideLogs = db.rideLogs.filter(log => !rideIds.has(log.rideId) && log.parkId !== parkId);
+  db.visits = db.visits.filter(visit => visit.parkId !== parkId);
+  saveDB();
+  showView('parks');
+  toast('Park deleted');
 }
 
-function deleteRide(e, rideId, parkId) {
-  e.stopPropagation();
+function deleteRide(event, rideId, parkId) {
+  event.stopPropagation();
   if (!confirm('Remove this ride?')) return;
-  db.rides    = db.rides.filter(r=>r.id!==rideId);
-  db.rideLogs = db.rideLogs.filter(l=>l.rideId!==rideId);
-  saveDB(); renderRideList(parkId); refreshStats();
+  db.rides = db.rides.filter(ride => ride.id !== rideId);
+  db.rideLogs = db.rideLogs.filter(log => log.rideId !== rideId);
+  saveDB();
+  renderRideList(parkId);
+  renderCoasters();
+  refreshStats();
 }
 
-// ══════════════════════════════════════════════════════
-// MODALS
-// ══════════════════════════════════════════════════════
+function updateSeasonGoal() {
+  const value = prompt('Set your season coaster ride goal:', String(db.seasonGoal));
+  if (value === null) return;
+  const goal = Number(value);
+  if (!Number.isFinite(goal) || goal < 1) return toast('Enter a whole number greater than 0.');
+  db.seasonGoal = Math.round(goal);
+  saveDB();
+  refreshStats();
+  toast(`Season goal updated to ${db.seasonGoal}`);
+}
+
 function openModal(name) {
-  if (name==='add-park') document.getElementById('inp-park-name').value='';
-  if (name==='add-ride') { document.getElementById('inp-ride-name').value=''; document.getElementById('inp-ride-type').value=''; }
-  if (name==='firebase') { document.getElementById('fb-error').style.display='none'; document.getElementById('inp-firebase-config').value=''; updateFbModalState(); }
+  if (name === 'add-park') {
+    document.getElementById('inp-park-name').value = '';
+    document.getElementById('inp-park-location').value = '';
+  }
+  if (name === 'add-ride') {
+    document.getElementById('inp-ride-name').value = '';
+    document.getElementById('inp-ride-type').value = '';
+    document.getElementById('inp-ride-coaster').checked = true;
+  }
+  if (name === 'firebase') {
+    document.getElementById('fb-error').style.display = 'none';
+    document.getElementById('inp-firebase-config').value = '';
+    updateFbModalState();
+  }
   document.getElementById(`modal-${name}`).classList.add('open');
-  setTimeout(()=>{ const f=document.querySelector(`#modal-${name} input:not([type=date])`); if(f&&!f.disabled)f.focus(); }, 80);
+  setTimeout(() => {
+    const field = document.querySelector(`#modal-${name} input:not([type=date]), #modal-${name} textarea`);
+    if (field && !field.disabled) field.focus();
+  }, 80);
 }
-function closeModal(name) { document.getElementById(`modal-${name}`).classList.remove('open'); }
-function handleOverlayClick(e, name) { if(e.target===document.getElementById(`modal-${name}`))closeModal(name); }
 
-document.addEventListener('keydown', e=>{
-  if (e.key==='Escape') ['log-visit','add-park','add-ride','firebase'].forEach(n=>closeModal(n));
-  if (e.key==='Enter') {
+function closeModal(name) { document.getElementById(`modal-${name}`).classList.remove('open'); }
+function handleOverlayClick(event, name) { if (event.target === document.getElementById(`modal-${name}`)) closeModal(name); }
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') ['log-visit', 'add-park', 'add-ride', 'firebase'].forEach(closeModal);
+  if (event.key === 'Enter') {
     if (document.getElementById('modal-add-park').classList.contains('open')) submitAddPark();
     if (document.getElementById('modal-add-ride').classList.contains('open')) submitAddRide();
   }
 });
 
-// ══════════════════════════════════════════════════════
-// TOAST
-// ══════════════════════════════════════════════════════
 let toastTimer;
-function toast(msg) {
-  const el=document.getElementById('toast');
-  el.textContent=msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-// ══════════════════════════════════════════════════════
-// INIT
-// ══════════════════════════════════════════════════════
-if (db._new) { delete db._new; doPrefill(); }
+if (db._new) {
+  delete db._new;
+  doPrefill();
+}
 
-const savedConf = savedFbConfig();
-if (savedConf) { setSyncStatus('syncing','Connecting…'); initFirebase(savedConf); }
+const savedConfig = savedFbConfig();
+if (savedConfig) {
+  setSyncStatus('syncing', 'Connecting…');
+  initFirebase(savedConfig);
+}
 
+document.querySelector('#seasonFocus .primary').addEventListener('click', updateSeasonGoal);
+document.querySelector('#seasonFocus .primary').style.cursor = 'pointer';
 renderVisits();
+renderCoasters();
 refreshStats();
 </script>
+
 </body>
 </html>
